@@ -1,0 +1,226 @@
+"use server";
+
+import { and, eq, sql } from "drizzle-orm";
+import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { getOwnGuide, requireAdmin, requireGuide, requireProfile } from "@/lib/access";
+import { db } from "@/lib/db";
+import { getBookingForParty } from "@/lib/queries";
+import { bookings, guides, profiles, reviews, tourPhotos, tourSlots, tours } from "@/lib/schema";
+import { newPhotoKey, uploadUrl } from "@/lib/storage";
+import { bookingActions, CURRENCIES, freeSeats, LANGUAGES, TIME_ZONE, type BookingAction, type Currency, type Language } from "@/lib/tours";
+
+// Všechny zápisy. Každá akce si ověří přihlášení a vlastnictví (v zadání „RLS“).
+
+const text = (form: FormData, key: string) => String(form.get(key) ?? "").trim();
+const languages = (form: FormData) =>
+  form.getAll("languages").map(String).filter((l): l is Language => LANGUAGES.includes(l as Language));
+
+export async function setLocale(locale: "cs" | "en") {
+  (await cookies()).set("NEXT_LOCALE", locale, { maxAge: 60 * 60 * 24 * 365, path: "/" });
+  revalidatePath("/", "layout");
+}
+
+export async function updateProfile(form: FormData) {
+  const profile = await requireProfile();
+  await db()
+    .update(profiles)
+    .set({ name: text(form, "name") || profile.name, phone: text(form, "phone"), whatsapp: text(form, "whatsapp") })
+    .where(eq(profiles.userId, profile.userId));
+  revalidatePath("/", "layout");
+}
+
+/** Presigned URL pro nahrání fotek (max. 5); klíče leží pod id uživatele. */
+export async function photoUploads(count: number) {
+  const profile = await requireProfile();
+  return Promise.all(
+    Array.from({ length: Math.min(Math.max(count, 0), 5) }, async () => {
+      const key = newPhotoKey(profile.userId);
+      return { key, url: await uploadUrl(key) };
+    }),
+  );
+}
+
+/** Fotky smí odkazovat jen na vlastní nahrané soubory. */
+const ownKeys = (form: FormData, userId: string) =>
+  form
+    .getAll("photoKeys")
+    .map(String)
+    .filter((k) => k.startsWith(`${userId}/`))
+    .slice(0, 5);
+
+/** Založení nebo úprava profilu průvodce. Nový průvodce čeká na schválení adminem. */
+export async function saveGuide(form: FormData) {
+  const profile = await requireProfile();
+  const [photoKey] = ownKeys(form, profile.userId);
+  const values = { city: text(form, "city"), languages: languages(form), bio: text(form, "bio"), whyMe: text(form, "whyMe") };
+  await db()
+    .insert(guides)
+    .values({ userId: profile.userId, ...values, photoKey })
+    .onConflictDoUpdate({ target: guides.userId, set: photoKey ? { ...values, photoKey } : values });
+  await db().update(profiles).set({ role: "guide" }).where(eq(profiles.userId, profile.userId));
+  revalidatePath("/", "layout");
+  redirect("/guide");
+}
+
+function tourValues(form: FormData) {
+  const currency = text(form, "currency");
+  return {
+    title: text(form, "title"),
+    city: text(form, "city"),
+    area: text(form, "area"),
+    description: text(form, "description"),
+    highlights: text(form, "highlights"),
+    durationH: Number(text(form, "durationH")) || 1,
+    languages: languages(form),
+    price: Math.max(0, Math.round(Number(text(form, "price")) || 0)),
+    currency: (CURRENCIES.includes(currency as Currency) ? currency : "CZK") as Currency,
+    maxGroup: Math.max(1, Math.round(Number(text(form, "maxGroup")) || 1)),
+    meetingPoint: text(form, "meetingPoint"),
+    status: text(form, "status") === "draft" ? ("draft" as const) : ("published" as const),
+  };
+}
+
+/** Nová prohlídka; fotky už jsou nahrané v Object Storage, přichází jen jejich klíče. Vrací id. */
+export async function createTour(form: FormData) {
+  const { profile } = await requireGuide();
+  const [tour] = await db()
+    .insert(tours)
+    .values({ guideId: profile.userId, ...tourValues(form) })
+    .returning({ id: tours.id });
+  const keys = ownKeys(form, profile.userId);
+  if (keys.length) {
+    await db()
+      .insert(tourPhotos)
+      .values(keys.map((storageKey, position) => ({ tourId: tour.id, storageKey, position })));
+  }
+  revalidatePath("/");
+  return tour.id;
+}
+
+export async function updateTour(id: string, form: FormData) {
+  const { profile } = await requireGuide();
+  await db()
+    .update(tours)
+    .set(tourValues(form))
+    .where(and(eq(tours.id, id), eq(tours.guideId, profile.userId)));
+  revalidatePath(`/guide/tours/${id}`);
+  redirect(`/guide/tours/${id}`);
+}
+
+/** Nový termín: datum a čas v pražském čase, kapacita nejvýš max. skupina. */
+export async function addSlot(tourId: string, form: FormData) {
+  const { profile } = await requireGuide();
+  const [tour] = await db()
+    .select({ maxGroup: tours.maxGroup })
+    .from(tours)
+    .where(and(eq(tours.id, tourId), eq(tours.guideId, profile.userId)));
+  if (!tour) throw new Error("Not found");
+  const local = text(form, "startsAt").replace("T", " "); // z <input type="datetime-local">
+  const capacity = Math.min(tour.maxGroup, Math.max(1, Number(text(form, "capacity")) || tour.maxGroup));
+  await db()
+    .insert(tourSlots)
+    .values({ tourId, startsAt: sql`(${local}::timestamp AT TIME ZONE ${TIME_ZONE})`, capacity });
+  revalidatePath(`/guide/tours/${tourId}`);
+}
+
+/** Smazání termínu, na který zatím nikdo nemá rezervaci. */
+export async function deleteSlot(slotId: string) {
+  const { profile } = await requireGuide();
+  await db().execute(sql`
+    DELETE FROM tour_slots s USING tours t
+    WHERE s.id = ${slotId} AND t.id = s.tour_id AND t.guide_id = ${profile.userId}
+      AND NOT EXISTS (SELECT 1 FROM bookings b WHERE b.slot_id = s.id)`);
+  revalidatePath("/guide", "layout");
+}
+
+/** Žádost turisty o rezervaci termínu. */
+export async function requestBooking(slotId: string, form: FormData) {
+  const profile = await requireProfile();
+  const [slot] = await db()
+    .select({ slot: tourSlots, guideId: tours.guideId })
+    .from(tourSlots)
+    .innerJoin(tours, eq(tours.id, tourSlots.tourId))
+    .where(eq(tourSlots.id, slotId));
+  if (!slot || slot.guideId === profile.userId) throw new Error("Not allowed");
+  const persons = Math.max(1, Math.round(Number(text(form, "persons")) || 1));
+  if (persons > freeSeats(slot.slot) || slot.slot.startsAt <= new Date()) {
+    redirect(`/tours/${slot.slot.tourId}?error=capacity`);
+  }
+  const [booking] = await db()
+    .insert(bookings)
+    .values({ slotId, touristId: profile.userId, persons, message: text(form, "message") })
+    .returning({ id: bookings.id });
+  redirect(`/bookings/${booking.id}`);
+}
+
+/** Změna stavu rezervace stranou, které to bookingActions povolí. */
+export async function changeBooking(id: string, action: Exclude<BookingAction, "review">) {
+  const profile = await requireProfile();
+  const data = await getBookingForParty(id, profile.userId);
+  if (!data) throw new Error("Not found");
+  const allowed = bookingActions({ ...data.booking, startsAt: data.slot.startsAt, hasReview: !!data.review }, data.as);
+  if (!allowed.includes(action)) throw new Error("Not allowed");
+
+  if (action === "confirm") {
+    // Atomicky: místa se přičtou, jen pokud se ještě vejdou; jinak se nic nezmění.
+    const ok = await db().transaction(async (tx) => {
+      const seats = await tx
+        .update(tourSlots)
+        .set({ bookedCount: sql`${tourSlots.bookedCount} + ${data.booking.persons}` })
+        .where(and(eq(tourSlots.id, data.slot.id), sql`${tourSlots.bookedCount} + ${data.booking.persons} <= ${tourSlots.capacity}`))
+        .returning({ id: tourSlots.id });
+      if (!seats.length) return false;
+      await tx.update(bookings).set({ status: "confirmed" }).where(and(eq(bookings.id, id), eq(bookings.status, "requested")));
+      return true;
+    });
+    if (!ok) redirect(`/bookings/${id}?error=capacity`);
+  } else if (action === "cancel" && data.booking.status === "confirmed") {
+    // Zrušení potvrzené rezervace místa zase uvolní.
+    await db().transaction(async (tx) => {
+      await tx.update(bookings).set({ status: "cancelled" }).where(eq(bookings.id, id));
+      await tx
+        .update(tourSlots)
+        .set({ bookedCount: sql`${tourSlots.bookedCount} - ${data.booking.persons}` })
+        .where(eq(tourSlots.id, data.slot.id));
+    });
+  } else {
+    const status = { reject: "rejected", cancel: "cancelled", complete: "completed", no_show: "no_show" } as const;
+    await db().update(bookings).set({ status: status[action] }).where(eq(bookings.id, id));
+  }
+  revalidatePath(`/bookings/${id}`);
+  revalidatePath("/guide");
+}
+
+/** Recenze turisty k dokončené rezervaci (jedna na rezervaci). */
+export async function addReview(bookingId: string, form: FormData) {
+  const profile = await requireProfile();
+  const data = await getBookingForParty(bookingId, profile.userId);
+  if (!data || data.as !== "tourist" || data.booking.status !== "completed") throw new Error("Not allowed");
+  const stars = Math.min(5, Math.max(1, Math.round(Number(text(form, "stars")) || 5)));
+  await db().insert(reviews).values({ bookingId, stars, text: text(form, "text") }).onConflictDoNothing();
+  revalidatePath(`/bookings/${bookingId}`);
+  revalidatePath(`/tours/${data.tour.id}`);
+}
+
+// --- Admin ---
+
+export async function setGuideFlags(userId: string, flags: { approved?: boolean; verified?: boolean }) {
+  await requireAdmin();
+  if (!(await getOwnGuide(userId))) throw new Error("Not found");
+  await db().update(guides).set(flags).where(eq(guides.userId, userId));
+  revalidatePath("/", "layout");
+}
+
+export async function setTourHidden(id: string, hidden: boolean) {
+  await requireAdmin();
+  await db().update(tours).set({ hiddenByAdmin: hidden }).where(eq(tours.id, id));
+  revalidatePath("/", "layout");
+}
+
+export async function setReviewHidden(id: string, hidden: boolean) {
+  await requireAdmin();
+  await db().update(reviews).set({ hiddenByAdmin: hidden }).where(eq(reviews.id, id));
+  revalidatePath("/", "layout");
+}

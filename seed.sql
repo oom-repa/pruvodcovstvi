@@ -1,0 +1,104 @@
+-- Fiktivní ukázková data: 3 schválení průvodci, 5 prohlídek s termíny, rezervace a 3 recenze.
+-- Fotky jsou vlastní generované obrázky v seed/photos (nahraje je scripts/seed.mjs).
+-- Předpoklad: v appce jsou zaregistrované účty demo@, admin@, petra@, karel@ a lucie@pruvodcovstvi-demo.cz.
+-- Spouští se jednou: npm run db:seed. Termíny jsou relativní k dnešku.
+DO $$
+DECLARE
+  demo text := (SELECT id::text FROM neon_auth."user" WHERE email = 'demo@pruvodcovstvi-demo.cz');
+  adm text := (SELECT id::text FROM neon_auth."user" WHERE email = 'admin@pruvodcovstvi-demo.cz');
+  petra text := (SELECT id::text FROM neon_auth."user" WHERE email = 'petra@pruvodcovstvi-demo.cz');
+  karel text := (SELECT id::text FROM neon_auth."user" WHERE email = 'karel@pruvodcovstvi-demo.cz');
+  lucie text := (SELECT id::text FROM neon_auth."user" WHERE email = 'lucie@pruvodcovstvi-demo.cz');
+  day date := (now() AT TIME ZONE 'Europe/Prague')::date;
+  t1 uuid; t2 uuid; t3 uuid; t4 uuid; t5 uuid;
+  past1 uuid; past2 uuid; past3 uuid; next1 uuid;
+  b uuid;
+BEGIN
+  IF demo IS NULL OR adm IS NULL OR petra IS NULL OR karel IS NULL OR lucie IS NULL THEN
+    RAISE EXCEPTION 'Nejdřív zaregistrujte demo@, admin@, petra@, karel@ a lucie@pruvodcovstvi-demo.cz';
+  END IF;
+  IF EXISTS (SELECT 1 FROM guides WHERE user_id IN (petra, karel, lucie)) THEN
+    RAISE NOTICE 'seed: data už existují';
+    RETURN;
+  END IF;
+
+  INSERT INTO profiles (user_id, name, email, phone, whatsapp, role, is_admin) VALUES
+    (demo, 'Dana Demová', 'demo@pruvodcovstvi-demo.cz', '+420 600 000 001', '', 'tourist', false),
+    (adm, 'Admin Ukázkový', 'admin@pruvodcovstvi-demo.cz', '', '', 'tourist', true),
+    (petra, 'Petra Smyšlená', 'petra@pruvodcovstvi-demo.cz', '+420 600 000 011', '+420 600 000 011', 'guide', false),
+    (karel, 'Karel Vymyšlený', 'karel@pruvodcovstvi-demo.cz', '+420 600 000 012', '', 'guide', false),
+    (lucie, 'Lucie Příkladná', 'lucie@pruvodcovstvi-demo.cz', '+420 600 000 013', '+420 600 000 013', 'guide', false)
+  ON CONFLICT (user_id) DO UPDATE
+    SET name = EXCLUDED.name, phone = EXCLUDED.phone, whatsapp = EXCLUDED.whatsapp, role = EXCLUDED.role, is_admin = EXCLUDED.is_admin;
+
+  INSERT INTO guides (user_id, city, languages, bio, why_me, photo_key, approved, verified) VALUES
+    (petra, 'Praha', '{cs,en,de}', 'Studuji historii na univerzitě a po Praze provádím přátele už pět let. Ráda vyprávím příběhy domů, které v průvodcích nenajdete.',
+      'Studentka historie, zná příběhy každého domu', 'seed/guide-petra.jpg', true, true),
+    (karel, 'Praha', '{cs,en}', 'Na Žižkově jsem se narodil a žiju tu celý život. Ukážu vám hospody, dvorky a lidi, kteří tvoří čtvrť.',
+      'Rodilý Žižkovák', 'seed/guide-karel.jpg', true, false),
+    (lucie, 'Brno', '{cs,en,fr}', 'Architektka a nadšenkyně do brněnského funkcionalismu. Provádím i v jižních Čechách.',
+      'Architektka, miluje funkcionalismus', 'seed/guide-lucie.jpg', true, true);
+
+  INSERT INTO tours (guide_id, title, city, area, description, highlights, duration_h, languages, price, currency, max_group, meeting_point)
+    VALUES (petra, 'Staré Město, jak ho neznáte', 'Praha', 'Staré Město',
+      'Procházka křivolakými uličkami mimo hlavní turistické trasy. Dvorky, pasáže a příběhy obyvatel.',
+      'Skryté pasáže, středověké sklepy zvenku, nejstarší kavárna v ulici', 2.5, '{cs,en,de}', 450, 'CZK', 8,
+      'U vchodu do pasáže na rohu fiktivní ulice Ukázková 1, u modrých dveří')
+    RETURNING id INTO t1;
+  INSERT INTO tours (guide_id, title, city, area, description, highlights, duration_h, languages, price, currency, max_group, meeting_point)
+    VALUES (karel, 'Žižkov po žižkovsku', 'Praha', 'Žižkov',
+      'Čtvrť s nejvíc hospodami na hlavu. Vyprávění o dělnické historii, vysílači a místních legendách.',
+      'Vyhlídka z kopce, dvorky, místní pekárna', 3, '{cs,en}', 20, 'EUR', 10,
+      'Před vchodem do parku na náměstí Vymyšlených, u lavičky s cedulí')
+    RETURNING id INTO t2;
+  INSERT INTO tours (guide_id, title, city, area, description, highlights, duration_h, languages, price, currency, max_group, meeting_point)
+    VALUES (petra, 'Večerní Vyšehrad a pověsti', 'Praha', 'Vyšehrad',
+      'Podvečerní procházka po hradbách s pověstmi o kněžně a rytířích. Výhled na řeku za soumraku.',
+      'Hradby, hřbitov, výhled na řeku', 2, '{cs,en}', 390, 'CZK', 12,
+      'U brány na konci smyšlené ulice Pověstná, pod lampou')
+    RETURNING id INTO t3;
+  INSERT INTO tours (guide_id, title, city, area, description, highlights, duration_h, languages, price, currency, max_group, meeting_point)
+    VALUES (lucie, 'Funkcionalistické Brno', 'Brno', 'Černá Pole',
+      'Architektonická procházka po vilách a činžácích první republiky.',
+      'Vily, sídliště z 30. let, kavárna v původním interiéru', 3, '{cs,en,fr}', 18, 'EUR', 6,
+      'Na zastávce Ukázková, u informační tabule')
+    RETURNING id INTO t4;
+  INSERT INTO tours (guide_id, title, city, area, description, highlights, duration_h, languages, price, currency, max_group, meeting_point)
+    VALUES (lucie, 'Český Krumlov za ranního světla', 'Český Krumlov', 'Historické centrum',
+      'Ranní procházka, dokud město ještě spí. Ideální pro fotografy.',
+      'Zámecká věž zvenku, meandr řeky, prázdné uličky', 2, '{cs,en}', 500, 'CZK', 8,
+      'Na mostě přes řeku, u sochy (fiktivní místo srazu)')
+    RETURNING id INTO t5;
+
+  INSERT INTO tour_photos (tour_id, storage_key) VALUES
+    (t1, 'seed/tour-1-stare-mesto.jpg'), (t2, 'seed/tour-2-zizkov.jpg'), (t3, 'seed/tour-3-vysehrad.jpg'),
+    (t4, 'seed/tour-4-brno.jpg'), (t5, 'seed/tour-5-krumlov.jpg');
+
+  -- Budoucí termíny (pražský čas) ke všem prohlídkám.
+  INSERT INTO tour_slots (tour_id, starts_at, capacity)
+  SELECT t.id, ((day + d) + time '10:00') AT TIME ZONE 'Europe/Prague', t.max_group
+  FROM tours t CROSS JOIN (VALUES (3), (7), (14)) AS v(d)
+  WHERE t.id IN (t1, t2, t3, t4, t5);
+
+  -- Proběhlé termíny s dokončenými rezervacemi a recenzemi Dany.
+  INSERT INTO tour_slots (tour_id, starts_at, capacity, booked_count)
+    VALUES (t1, ((day - 20) + time '10:00') AT TIME ZONE 'Europe/Prague', 8, 2) RETURNING id INTO past1;
+  INSERT INTO tour_slots (tour_id, starts_at, capacity, booked_count)
+    VALUES (t2, ((day - 12) + time '15:00') AT TIME ZONE 'Europe/Prague', 10, 3) RETURNING id INTO past2;
+  INSERT INTO tour_slots (tour_id, starts_at, capacity, booked_count)
+    VALUES (t4, ((day - 5) + time '11:00') AT TIME ZONE 'Europe/Prague', 6, 2) RETURNING id INTO past3;
+
+  INSERT INTO bookings (slot_id, tourist_id, persons, message, status) VALUES (past1, demo, 2, 'Těšíme se!', 'completed') RETURNING id INTO b;
+  INSERT INTO reviews (booking_id, stars, text) VALUES (b, 5, 'Skvělé vyprávění, Petra zná každý dům. Doporučujeme.');
+  INSERT INTO bookings (slot_id, tourist_id, persons, message, status) VALUES (past2, demo, 3, '', 'completed') RETURNING id INTO b;
+  INSERT INTO reviews (booking_id, stars, text) VALUES (b, 4, 'Autentický Žižkov, jen trochu do kopce.');
+  INSERT INTO bookings (slot_id, tourist_id, persons, message, status) VALUES (past3, demo, 2, '', 'completed') RETURNING id INTO b;
+  INSERT INTO reviews (booking_id, stars, text) VALUES (b, 5, 'Krásná architektura a skvělý výklad.');
+
+  -- Aktuální rezervace: jedna potvrzená, jedna čeká na průvodce.
+  SELECT id INTO next1 FROM tour_slots WHERE tour_id = t3 ORDER BY starts_at LIMIT 1;
+  INSERT INTO bookings (slot_id, tourist_id, persons, message, status) VALUES (next1, demo, 2, 'Bude to i za deště?', 'confirmed');
+  UPDATE tour_slots SET booked_count = 2 WHERE id = next1;
+  INSERT INTO bookings (slot_id, tourist_id, persons, message, status)
+    SELECT id, demo, 1, 'Mluvíte i německy?', 'requested' FROM tour_slots WHERE tour_id = t5 ORDER BY starts_at LIMIT 1;
+END $$;
