@@ -97,7 +97,7 @@ export default async function BookingPage({
       {actions.includes("review") && (
         <form action={addReview.bind(null, booking.id)} className="card space-y-3">
           <h2>{t("reviewTitle")}</h2>
-          <fieldset className="flex gap-3">
+          <fieldset className="flex flex-col gap-1 sm:flex-row sm:gap-3">
             {[5, 4, 3, 2, 1].map((s) => (
               <label key={s} className="flex items-center gap-1">
                 <input type="radio" name="stars" value={s} defaultChecked={s === 5} />
