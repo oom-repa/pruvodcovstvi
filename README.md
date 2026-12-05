@@ -11,8 +11,7 @@ Marketplace místních průvodců (MVP, „Airbnb na prohlídky“): místní li
 3. **Katalog** (`/`) a detail (`/tours/[id]`): filtry město (bez diakritiky), jazyk, den s volným termínem, cena do; veřejné i bez přihlášení.
 4. **Rezervace** (`/bookings`, `/bookings/[id]`): turista vybere termín, počet osob a zprávu → průvodce potvrdí/odmítne → po potvrzení obě strany vidí telefon, e-mail, WhatsApp a přesný sraz. Stavy `requested → confirmed → completed`, dále `rejected`, `cancelled`, `no_show`. Dokončeno/nedorazil označí průvodce po termínu.
 5. **Recenze:** po dokončení turista dá 1–5 hvězd + text; průměr na prohlídce i profilu průvodce (`/guides/[id]`).
-6. **Admin** (`/admin`): schválení průvodců, badge „Ověřený průvodce“, skrytí prohlídky nebo recenze, přehled rezervací. Admin = `profiles.is_admin`:
-   `UPDATE profiles SET is_admin = true WHERE email = '…';`
+6. **Admin** (`/admin`): schválení průvodců, badge „Ověřený průvodce“, skrytí prohlídky nebo recenze, přehled rezervací. Admin = účet, jehož e-mail je v env `ADMIN_EMAILS` (čárkami oddělený seznam); sloupec `profiles.is_admin` se už nepoužívá.
 
 **Oprávnění** (v zadání RLS) hlídá server: zápisy v `app/actions.ts` kontrolují přihlášení a vlastníka, kontakty a přesný sraz čte jen `getBookingForParty` (`lib/queries.ts`) pro strany potvrzené rezervace, neveřejné prohlídky vidí jen vlastník a admin. **Kapacita** se zvyšuje až při potvrzení jedním podmíněným `UPDATE … WHERE booked_count + persons <= capacity` (+ `CHECK` v tabulce), takže se nepřekročí ani při souběhu.
 

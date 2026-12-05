@@ -1,11 +1,11 @@
 import { eq } from "drizzle-orm";
-import { currentUser, requireUser } from "@/lib/auth";
+import { currentUser, isAdmin, requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { guides, profiles } from "@/lib/schema";
 
 // Profil vzniká sám při první návštěvě přihlášeného uživatele (jméno a e-mail z registrace).
 // Každý je turista; průvodcem se stane vyplněním profilu průvodce (do schválení adminem neveřejný).
-// Admin = profiles.is_admin (nastavuje se v DB, viz README).
+// Admin = e-mail v env ADMIN_EMAILS (isAdmin/requireAdmin v lib/auth.ts).
 
 async function ensureProfile(user: { id: string; name: string; email: string }) {
   const [profile] = await db().select().from(profiles).where(eq(profiles.userId, user.id));
@@ -18,15 +18,20 @@ async function ensureProfile(user: { id: string; name: string; email: string }) 
   return created ?? (await db().select().from(profiles).where(eq(profiles.userId, user.id)))[0];
 }
 
+// Admina určuje env ADMIN_EMAILS, ne sloupec profiles.is_admin (ten se už nepoužívá).
+async function profileOf(user: { id: string; name: string; email: string }) {
+  return { ...(await ensureProfile(user)), isAdmin: isAdmin(user) };
+}
+
 /** Přihlášený uživatel s profilem, nebo null. */
 export async function currentProfile() {
   const user = await currentUser();
-  return user ? ensureProfile(user) : null;
+  return user ? profileOf(user) : null;
 }
 
 /** Přihlášený uživatel s profilem; jinak vyhodí chybu (pro server actions). */
 export async function requireProfile() {
-  return ensureProfile(await requireUser());
+  return profileOf(await requireUser());
 }
 
 /** Profil průvodce přihlášeného uživatele (nebo null, když průvodcem není). */
@@ -40,10 +45,4 @@ export async function requireGuide() {
   const guide = await getOwnGuide(profile.userId);
   if (!guide) throw new Error("Not a guide");
   return { profile, guide };
-}
-
-export async function requireAdmin() {
-  const profile = await requireProfile();
-  if (!profile.isAdmin) throw new Error("Admin only");
-  return profile;
 }

@@ -7,7 +7,7 @@ export function SignOutButton() {
   const t = useTranslations("nav");
   async function signOut() {
     await authClient.signOut();
-    window.location.href = "/"; // plné načtení zahodí stav přihlášeného uživatele
+    window.location.replace("/"); // plné načtení zahodí stav přihlášeného uživatele
   }
   return (
     <button onClick={signOut} className="text-stone-500 hover:text-stone-900">

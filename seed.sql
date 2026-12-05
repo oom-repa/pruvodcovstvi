@@ -2,6 +2,7 @@
 -- Fotky jsou vlastní generované obrázky v seed/photos (nahraje je scripts/seed.mjs).
 -- Předpoklad: v appce jsou zaregistrované účty demo@, admin@, petra@, karel@ a lucie@pruvodcovstvi-demo.cz.
 -- Spouští se jednou: npm run db:seed. Termíny jsou relativní k dnešku.
+-- Admin (admin@…) je admin díky env ADMIN_EMAILS; sloupec is_admin se už nepoužívá.
 DO $$
 DECLARE
   demo text := (SELECT id::text FROM neon_auth."user" WHERE email = 'demo@pruvodcovstvi-demo.cz');
