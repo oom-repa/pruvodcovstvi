@@ -1,11 +1,16 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { TourCard } from "@/components/tour-card";
+import { currentProfile } from "@/lib/access";
+import { ensureDemoData } from "@/lib/demo-data";
 import { catalogCities, searchTours } from "@/lib/queries";
 import { CURRENCIES, LANGUAGES, languageName, parseFilters, type Locale } from "@/lib/tours";
 
 /** Katalog prohlídek s filtry (město, jazyk, datum, cena). Veřejný i bez přihlášení. */
 export default async function CatalogPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  // Přihlášený turista bez rezervací dostane ukázkové (profil musí existovat kvůli seznamu rezervací).
+  const profile = await currentProfile();
+  if (profile) await ensureDemoData(profile.userId);
   const filters = parseFilters(await searchParams);
   const [locale, t, list, cities] = await Promise.all([getLocale(), getTranslations("catalog"), searchTours(filters), catalogCities()]);
 

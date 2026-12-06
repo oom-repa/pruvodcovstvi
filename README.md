@@ -22,6 +22,7 @@ Marketplace místních průvodců (MVP, „Airbnb na prohlídky“): místní li
 - `messages/cs.json`, `messages/en.json`, `i18n/request.ts` – texty a volba jazyka
 - `migrations/NNN_*.sql` + `scripts/migrate.mjs` – migrace (na Vercelu při produkčním buildu); nasazenou migraci needitovat, přidat novou
 - `seed.sql` + `seed/photos` + `npm run db:seed` – 3 fiktivní průvodci, 5 prohlídek s termíny, rezervace a 3 recenze (fotky jsou vlastní generované obrázky)
+- `lib/demo-data.ts` – turista bez rezervací dostane po přihlášení 3 ukázkové rezervace (proběhlou k recenzi, potvrzenou a čekající)
 - `tests/` – `node --test`
 
 ## Spuštění
