@@ -37,8 +37,17 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
     <form onSubmit={submit} className="mx-auto mt-10 flex max-w-sm flex-col gap-3">
       <h1>{mode === "sign-up" ? t("signUpTitle") : t("signInTitle")}</h1>
       {mode === "sign-up" && <input name="name" placeholder={t("name")} required className="input" />}
-      <input name="email" type="email" placeholder={t("email")} required className="input" />
-      <input name="password" type="password" placeholder={t("password")} minLength={8} required className="input" />
+      <input
+        name="email"
+        type={mode === "sign-up" ? "email" : "text"}
+        inputMode="email"
+        autoComplete="username"
+        placeholder={t("email")}
+        required
+        className="input"
+      />
+      <input name="password" type="password" placeholder={t("password")} minLength={mode === "sign-up" ? 8 : undefined} required className="input" />
+      {mode === "sign-in" && <p className="text-sm text-stone-500">{t("demoHint")}</p>}
       {error && <p className="text-red-600">{error}</p>}
       <button disabled={pending} className="btn-primary">
         {mode === "sign-up" ? t("signUp") : t("signIn")}

@@ -16,6 +16,7 @@
     "footer": "Local Guides connects travellers with local guides. Payment is made on site directly to the guide; the platform does not handle payments. Sample data is fictional."
   },
   "auth": {
+    "demoHint": "Try it: username demo, password demo",
     "signInTitle": "Sign in",
     "signUpTitle": "Create an account",
     "name": "Name",

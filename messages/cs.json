@@ -16,6 +16,7 @@
     "footer": "Průvodcovství propojuje turisty s místními průvodci. Platba probíhá na místě přímo průvodci, platforma platby nezprostředkovává. Ukázková data jsou smyšlená."
   },
   "auth": {
+    "demoHint": "Vyzkoušení: jméno demo, heslo demo",
     "signInTitle": "Přihlášení",
     "signUpTitle": "Registrace",
     "name": "Jméno",
