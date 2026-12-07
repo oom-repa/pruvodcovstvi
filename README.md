@@ -1,8 +1,55 @@
 # Průvodcovství
 
-Marketplace místních průvodců (MVP, „Airbnb na prohlídky“): místní lidé vypíší prohlídky s termíny, turista si zarezervuje termín, průvodce potvrdí a obě strany uvidí kontakty a přesné místo srazu. **Platba probíhá offline na místě přímo průvodci.** Rozhraní česky i anglicky (přepínač CS/EN). Zadání: [Trello karta](https://trello.com/c/8ihDcqpV).
+Marketplace místních průvodců (MVP, „Airbnb na prohlídky“): místní lidé vypíší prohlídky s termíny, turista si zarezervuje termín, průvodce potvrdí a obě strany uvidí kontakty a přesné místo srazu. **Platba probíhá offline na místě přímo průvodci.** Rozhraní česky i anglicky (přepínač CS/EN).
 
 **Stack:** Next.js 16 (App Router) + TypeScript + Tailwind, next-intl (cs/en, volba v cookie), Neon Postgres (Frankfurt) + Drizzle (jen query builder), Neon Auth (Managed Better Auth, e-mail + heslo), Neon Object Storage (privátní bucket, presigned URL, fotky se zmenšují v prohlížeči). Hosting Vercel (`fra1`), `Dockerfile` jako záložní cesta.
+
+## Kontext
+
+Co appka řeší a proč. Tahle sekce je zadání pro vývojáře a coding agenty; zbytek README popisuje, co je hotové a jak to spustit.
+
+### Problém
+Turisté chtějí poznat město s někým místním. Místní lidé, studenti, starousedlíci a nadšenci by rádi prováděli, ale nemají se kde s turisty potkat.
+
+### Pro koho
+Turisté, hlavně zahraniční, a místní průvodci. Provozovatel schvaluje průvodce.
+
+### Co má appka dělat
+- Profil průvodce: fotka, město, jazyky, o mně, proč se mnou; stav ověření nastavuje správce.
+- Prohlídka: název, město a čtvrť, popis a co uvidíte, délka, jazyky, cena za osobu v korunách nebo eurech, největší skupina, místo srazu, 1–5 fotek. Průvodce vypisuje konkrétní termíny s kapacitou.
+- Katalog s filtry město, jazyk, datum, cena; karty s fotkou, cenou, jazyky a hodnocením.
+- Rezervace je jádro: turista vybere termín, počet osob a napíše zprávu, průvodce potvrdí nebo odmítne. Kapacita termínu se nikdy nepřekročí.
+- Kontakty a přesné místo srazu se ukážou až po potvrzení.
+- Stavy rezervace: požádáno, potvrzeno, proběhlo, zrušeno nebo nedorazil.
+- Recenze hvězdami a textem jen od skutečných rezervací; průměr na prohlídce i profilu.
+- Správce: schvalování nových průvodců (do té doby nejsou jejich prohlídky veřejné), ověření, přehled rezervací, skrytí závadného obsahu.
+- Rozhraní celé česky i anglicky. U rezervace věta, že se platí na místě přímo průvodci.
+
+### Co záměrně není v rozsahu
+- Platby a provize, kalendáře, chat, mapy, hledání podle polohy, AI, mobilní appky.
+
+### Hotovo, když
+1. Průvodce po schválení vypíše prohlídku s termíny.
+2. Turista v anglickém rozhraní najde prohlídku a zarezervuje čtyři osoby, průvodce potvrdí, oba vidí kontakty a sraz.
+3. Kapacita se hlídá; po proběhlé prohlídce jde napsat recenze a propíše se do průměru.
+4. Vše funguje česky i anglicky na mobilu.
+
+### Kde je potenciál a co má prototyp ověřit
+- Jako samostatné tržiště bez šance: turista hledá zážitky tam, kde hledá ubytování, a distribuci drží velké platformy (Airbnb Experiences, GetYourGuide, Viator) s obřími rozpočty.
+- Živé využití je lokální: nabídka zážitků prodávaná přímo hostům vlastního ubytování (recepce, e-mail před příjezdem, QR kód na pokoji). To je doplněk ubytovacího provozu, ne startup.
+- Nejlepší zážitky lze vystavit na velké platformě a využít její distribuci místo boje s ní.
+- Ověřit: najde turista prohlídku, pochopí ji a zarezervuje?
+
+### Rizika a hranice
+- Likviditu obou stran nejde bez velkých peněz získat.
+- Sezónnost.
+- Nábor průvodců, kvalita a spory jsou ruční práce. Nápad je hodnocený jako slabší.
+
+### Zásady pro prototyp
+- Řeší se hlavní průchod, ne okrajové stavy. Appka má vypadat jako hotový produkt, uvnitř zůstat jednoduchá.
+- Nemusí být v produkční kvalitě, ale musí jít snadno hlásit a rychle opravovat chyby.
+- Rozhoduje, jestli prototyp ukáže podnikatelský potenciál nápadu.
+- Repo je veřejné: žádná tajemství, v seedu jen vymyšlená data.
 
 ## Jak to funguje
 
