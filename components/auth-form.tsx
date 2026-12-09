@@ -68,9 +68,11 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
               onClick={() => run(a.login, DEMO_PASSWORD_INPUT)}
               className="btn w-full rounded-2xl! text-left"
             >
-              <b>{t(`demo_${a.role}`)}</b>
+              <b>{t(`demo_${a.role}`, { name: a.name })}</b>
               <span className="block text-sm text-stone-500">{t(`demo_${a.role}_desc`)}</span>
-              <span className="block text-xs text-stone-400">{t("demoLogin", { login: a.login, role: t(`demo_${a.role}_role`) })}</span>
+              <span className="block text-xs text-stone-400">
+                {t("demoLogin", { login: a.login, role: t(`demo_${a.role}_role`, { name: a.name }) })}
+              </span>
             </button>
           ))}
         </div>

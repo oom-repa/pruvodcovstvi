@@ -4,7 +4,8 @@
 -- účty demo@, admin@, petra@, karel@ a lucie@pruvodcovstvi-demo.cz předtím založí lib/demo-users.mjs,
 -- data se vloží jen jednou. Termíny jsou relativní k dnešku.
 -- Admin (admin@…) je admin natvrdo v kódu (lib/auth.ts) nebo přes env ADMIN_EMAILS; sloupec is_admin se už nepoužívá.
--- Demo přihlášení (lib/demo-account.ts): demo1 = demo@ (turista), demo2 = lucie@ (průvodce), demo3 / demo = admin@ (provozovatel).
+-- Demo přihlášení (lib/demo-account.ts): turista.dana = demo@ (Dana Demová), pruvodce.lucie = lucie@ (Lucie Příkladná),
+-- provozovatel = admin@; skryté aliasy demo = provozovatel, demo1–demo3.
 DO $$
 DECLARE
   demo text := (SELECT id::text FROM neon_auth."user" WHERE email = 'demo@pruvodcovstvi-demo.cz');

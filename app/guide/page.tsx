@@ -4,7 +4,7 @@ import { BookingList } from "@/components/booking-list";
 import { GuideForm } from "@/components/guide-form";
 import { TourCard } from "@/components/tour-card";
 import { getOwnGuide, requireProfile } from "@/lib/access";
-import { DEMO_ACCOUNTS, isDemoEmail } from "@/lib/demo-account";
+import { DEMO_ACCOUNTS, demoLogin, isDemoEmail } from "@/lib/demo-account";
 import { ensureDemoGuideRequest } from "@/lib/demo-data";
 import { getGuideBookings, getGuideTours } from "@/lib/queries";
 
@@ -19,7 +19,7 @@ export default async function GuideDashboard() {
       <div className="mx-auto max-w-2xl space-y-4">
         <h1>{t("becomeTitle")}</h1>
         {isDemoEmail(profile.email) ? (
-          <p className="rounded-xl bg-amber-50 p-3 text-amber-900">{t("demoNoRoleChange")}</p>
+          <p className="rounded-xl bg-amber-50 p-3 text-amber-900">{t("demoNoRoleChange", { login: demoLogin("guide") })}</p>
         ) : (
           <>
             <p className="text-stone-600">{t("becomeIntro")}</p>

@@ -92,14 +92,14 @@ Projekt napojený na repo, framework **Next.js** (výslovně), region `fra1`, bu
 
 Registrace jen pro pozvané: e-maily nebo domény (`@firma.cz`) z env `ALLOWED_EMAILS` (čárkami, typ *plain*; prázdné = nikdo, přihlášení existujících účtů funguje dál). Kontrolu v `app/api/auth` jde obejít přímým voláním Neon Auth, proto ji skutečně vynucuje blokující webhook Neon Auth `user.before_create` na `https://<adresa appky>/api/neon-auth-webhook` (*Settings → Better Auth → Webhooks*).
 
-Demo pro zájemce: na přihlašovací stránce jsou tlačítka „Vyzkoušet jako …“, jeden demo účet pro každou roli, heslo vždy `demo`:
+Demo pro zájemce: na přihlašovací stránce jsou tlačítka „Vyzkoušet jako …“, jeden personalizovaný demo účet pro každou roli (role + křestní jméno ze seedu), heslo vždy `demo`:
 
-| Jméno | Role | Co ukáže |
-|---|---|---|
-| `demo1` | turista | potvrzená a proběhlé rezervace, rezervace další prohlídky |
-| `demo2` | průvodce | ověřená průvodkyně s prohlídkami, termíny a čekající žádostí (když žádná nečeká, demo turista o termín požádá sám) |
-| `demo3` | provozovatel | administrace |
+| Jméno | Role | V appce | Co ukáže |
+|---|---|---|---|
+| `turista.dana` | turista | Dana Demová | potvrzená a proběhlé rezervace, rezervace další prohlídky |
+| `pruvodce.lucie` | průvodce | Lucie Příkladná | ověřená průvodkyně s prohlídkami, termíny a čekající žádostí (když žádná nečeká, turistka Dana o termín požádá sama) |
+| `provozovatel` | provozovatel | Admin Ukázkový | administrace |
 
-Starší `demo` / `demo` funguje dál jako alias provozovatele (na stránce se neukazuje).
+Skryté aliasy (na stránce se neukazují): `demo` / `demo` = provozovatel, starší `demo1`–`demo3` = turista, průvodce, provozovatel.
 
-**Jak to funguje:** Neon Auth chce e-mail a heslo aspoň 8 znaků, proto server (`app/api/auth`) jméno a `demo` přeloží na skrytý technický e-mail (`demo@`, `lucie@`, `admin@pruvodcovstvi-demo.cz`) a skutečné heslo z env `DEMO_PASSWORD` (sensitive, při buildu i za běhu). Účty nikdo neregistruje ručně: `scripts/seed.mjs` je při produkčním buildu po migracích idempotentně zapíše přímo do schématu `neon_auth` (`lib/demo-users.mjs`: uživatel s ověřeným e-mailem + credential účet s hashem hesla ve formátu Better Auth scrypt; nesouhlasící heslo srovná) a pak vloží ukázková data ze `seed.sql` (jen jednou) a nahraje chybějící seed fotky. Pojistka: když účty chybí, založí je první demo přihlášení. Demo provozovatel je admin natvrdo v kódu (`lib/auth.ts`), `ADMIN_EMAILS` je jen pro další adminy. Demo účty nemohou změnit roli a demo provozovatel vidí a mění jen ukázková data (účty v doméně `@pruvodcovstvi-demo.cz`).
+**Jak to funguje:** Neon Auth chce e-mail a heslo aspoň 8 znaků, proto server (`app/api/auth`) přihlašovací jméno a `demo` přeloží na skrytý technický e-mail (`demo@`, `lucie@`, `admin@pruvodcovstvi-demo.cz`) a skutečné heslo z env `DEMO_PASSWORD` (sensitive, při buildu i za běhu). Účty nikdo neregistruje ručně: `scripts/seed.mjs` je při produkčním buildu po migracích idempotentně zapíše přímo do schématu `neon_auth` (`lib/demo-users.mjs`: uživatel s ověřeným e-mailem + credential účet s hashem hesla ve formátu Better Auth scrypt; nesouhlasící heslo srovná) a pak vloží ukázková data ze `seed.sql` (jen jednou) a nahraje chybějící seed fotky. Pojistka: když účty chybí, založí je první demo přihlášení. Demo provozovatel je admin natvrdo v kódu (`lib/auth.ts`), `ADMIN_EMAILS` je jen pro další adminy. Demo účty nemohou změnit roli a demo provozovatel vidí a mění jen ukázková data (účty v doméně `@pruvodcovstvi-demo.cz`).
