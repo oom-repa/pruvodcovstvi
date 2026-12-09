@@ -4,6 +4,8 @@ import { BookingList } from "@/components/booking-list";
 import { GuideForm } from "@/components/guide-form";
 import { TourCard } from "@/components/tour-card";
 import { getOwnGuide, requireProfile } from "@/lib/access";
+import { DEMO_ACCOUNTS, isDemoEmail } from "@/lib/demo-account";
+import { ensureDemoGuideRequest } from "@/lib/demo-data";
 import { getGuideBookings, getGuideTours } from "@/lib/queries";
 
 /** Průvodce: stav schválení, moje prohlídky a rezervace. Kdo průvodcem není, vyplní profil. */
@@ -16,12 +18,22 @@ export default async function GuideDashboard() {
     return (
       <div className="mx-auto max-w-2xl space-y-4">
         <h1>{t("becomeTitle")}</h1>
-        <p className="text-stone-600">{t("becomeIntro")}</p>
-        <GuideForm />
+        {isDemoEmail(profile.email) ? (
+          <p className="rounded-xl bg-amber-50 p-3 text-amber-900">{t("demoNoRoleChange")}</p>
+        ) : (
+          <>
+            <p className="text-stone-600">{t("becomeIntro")}</p>
+            <GuideForm />
+          </>
+        )}
       </div>
     );
   }
 
+  // Demo průvodce má vždy aspoň jednu čekající žádost k potvrzení.
+  if (DEMO_ACCOUNTS.some((a) => a.role === "guide" && a.email === profile.email.toLowerCase())) {
+    await ensureDemoGuideRequest(profile.userId);
+  }
   const [tours, bookings] = await Promise.all([getGuideTours(profile.userId), getGuideBookings(profile.userId)]);
   return (
     <div className="space-y-8">

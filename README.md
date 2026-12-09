@@ -91,4 +91,12 @@ Projekt napojený na repo, framework **Next.js** (výslovně), region `fra1`, bu
 
 Registrace jen pro pozvané: e-maily nebo domény (`@firma.cz`) z env `ALLOWED_EMAILS` (čárkami, typ *plain*; prázdné = nikdo, přihlášení existujících účtů funguje dál). Kontrolu v `app/api/auth` jde obejít přímým voláním Neon Auth, proto ji skutečně vynucuje blokující webhook Neon Auth `user.before_create` na `https://<adresa appky>/api/neon-auth-webhook` (*Settings → Better Auth → Webhooks*).
 
-Demo pro zájemce: přihlášení jménem `demo` a heslem `demo` server přeloží na demo účet `demo@pruvodcovstvi-demo.cz` (`lib/demo-account.ts`); jeho heslo je jen v env `DEMO_PASSWORD` (ve Vercelu typ sensitive).
+Demo pro zájemce: na přihlašovací stránce jsou tlačítka „Vyzkoušet jako …“, jeden demo účet pro každou roli (heslo vždy `demo`). Server jméno přeloží na demo účet (`lib/demo-account.ts`):
+
+| Jméno | Účet | Role |
+|---|---|---|
+| `demo-turista` | `demo@pruvodcovstvi-demo.cz` | turista s potvrzenou a proběhlými rezervacemi |
+| `demo-pruvodce` | `lucie@pruvodcovstvi-demo.cz` | ověřená průvodkyně s prohlídkami, termíny a čekající žádostí (když žádná nečeká, demo turista o termín požádá sám) |
+| `demo` | `admin@pruvodcovstvi-demo.cz` | provozovatel (administrace); musí být v `ADMIN_EMAILS` |
+
+Skutečná hesla jsou jen v env: `DEMO_PASSWORD_TURISTA`, `DEMO_PASSWORD_PRUVODCE`, `DEMO_PASSWORD_ADMIN`, chybějící se nahradí společným `DEMO_PASSWORD` (ve Vercelu typ sensitive). Demo účty nemohou změnit roli a demo provozovatel vidí a mění jen ukázková data (účty v doméně `@pruvodcovstvi-demo.cz`).

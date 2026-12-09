@@ -1,6 +1,7 @@
-import { and, asc, eq, ne, sql } from "drizzle-orm";
+import { and, asc, eq, gt, ne, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { bookings, guides, tourSlots, tours } from "@/lib/schema";
+import { DEMO_EMAIL } from "@/lib/demo-account";
+import { bookings, guides, profiles, tourSlots, tours } from "@/lib/schema";
 import type { BookingStatus } from "@/lib/tours";
 
 // Ukázková data pro každého turistu: kdo ještě nemá žádnou rezervaci (a není průvodce), dostane
@@ -50,5 +51,35 @@ export async function ensureDemoData(userId: string) {
         .returning({ id: tourSlots.id });
       await tx.insert(bookings).values({ slotId: slot.id, touristId: userId, persons: b.persons, message: b.message, status: b.status });
     }
+  });
+}
+
+/**
+ * Demo průvodce: když nemá žádnou čekající žádost na budoucí termín (zájemci ji mezitím potvrdili),
+ * demo turista požádá o nejbližší volný termín jeho prohlídky. Zájemce tak má vždy co potvrdit.
+ */
+export async function ensureDemoGuideRequest(guideId: string) {
+  await db().transaction(async (tx) => {
+    await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${`demo-request:${guideId}`}))`);
+    const [pending] = await tx
+      .select({ id: bookings.id })
+      .from(bookings)
+      .innerJoin(tourSlots, eq(tourSlots.id, bookings.slotId))
+      .innerJoin(tours, eq(tours.id, tourSlots.tourId))
+      .where(and(eq(tours.guideId, guideId), eq(bookings.status, "requested"), gt(tourSlots.startsAt, sql`now()`)))
+      .limit(1);
+    if (pending) return;
+
+    const persons = 2;
+    const [tourist] = await tx.select({ userId: profiles.userId }).from(profiles).where(eq(profiles.email, DEMO_EMAIL));
+    const [slot] = await tx
+      .select({ id: tourSlots.id })
+      .from(tourSlots)
+      .innerJoin(tours, eq(tours.id, tourSlots.tourId))
+      .where(and(eq(tours.guideId, guideId), gt(tourSlots.startsAt, sql`now()`), sql`${tourSlots.bookedCount} + ${persons} <= ${tourSlots.capacity}`))
+      .orderBy(asc(tourSlots.startsAt))
+      .limit(1);
+    if (!tourist || !slot || tourist.userId === guideId) return;
+    await tx.insert(bookings).values({ slotId: slot.id, touristId: tourist.userId, persons, message: "Jdeme ve dvou, můžeme začít o chvilku dřív?" });
   });
 }

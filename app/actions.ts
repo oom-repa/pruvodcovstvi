@@ -7,7 +7,8 @@ import { redirect } from "next/navigation";
 import { getOwnGuide, requireGuide, requireProfile } from "@/lib/access";
 import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { getBookingForParty } from "@/lib/queries";
+import { isDemoEmail } from "@/lib/demo-account";
+import { getBookingForParty, isDemoUser } from "@/lib/queries";
 import { bookings, guides, profiles, reviews, tourPhotos, tourSlots, tours } from "@/lib/schema";
 import { newPhotoKey, uploadUrl } from "@/lib/storage";
 import { bookingActions, CURRENCIES, freeSeats, LANGUAGES, TIME_ZONE, type BookingAction, type Currency, type Language } from "@/lib/tours";
@@ -54,6 +55,8 @@ const ownKeys = (form: FormData, userId: string) =>
 /** Založení nebo úprava profilu průvodce. Nový průvodce čeká na schválení adminem. */
 export async function saveGuide(form: FormData) {
   const profile = await requireProfile();
+  // Demo účty mají pevnou roli: demo turista ani demo provozovatel se průvodcem nestane.
+  if (isDemoEmail(profile.email) && !(await getOwnGuide(profile.userId))) throw new Error("Demo účet nemůže změnit roli");
   const [photoKey] = ownKeys(form, profile.userId);
   const values = { city: text(form, "city"), languages: languages(form), bio: text(form, "bio"), whyMe: text(form, "whyMe") };
   await db()
@@ -206,22 +209,37 @@ export async function addReview(bookingId: string, form: FormData) {
 }
 
 // --- Admin ---
+// Demo provozovatel (veřejný demo účet) smí měnit jen ukázková data, ne skutečné účty a obsah.
+
+const demoAdmin = async () => isDemoEmail((await requireAdmin()).email);
 
 export async function setGuideFlags(userId: string, flags: { approved?: boolean; verified?: boolean }) {
-  await requireAdmin();
+  const demoOnly = await demoAdmin();
   if (!(await getOwnGuide(userId))) throw new Error("Not found");
-  await db().update(guides).set(flags).where(eq(guides.userId, userId));
+  await db()
+    .update(guides)
+    .set(flags)
+    .where(and(eq(guides.userId, userId), demoOnly ? isDemoUser(guides.userId) : undefined));
   revalidatePath("/", "layout");
 }
 
 export async function setTourHidden(id: string, hidden: boolean) {
-  await requireAdmin();
-  await db().update(tours).set({ hiddenByAdmin: hidden }).where(eq(tours.id, id));
+  const demoOnly = await demoAdmin();
+  await db()
+    .update(tours)
+    .set({ hiddenByAdmin: hidden })
+    .where(and(eq(tours.id, id), demoOnly ? isDemoUser(tours.guideId) : undefined));
   revalidatePath("/", "layout");
 }
 
 export async function setReviewHidden(id: string, hidden: boolean) {
-  await requireAdmin();
-  await db().update(reviews).set({ hiddenByAdmin: hidden }).where(eq(reviews.id, id));
+  const demoOnly = await demoAdmin();
+  const demoReview = sql`${reviews.bookingId} IN (
+    SELECT b.id FROM bookings b JOIN tour_slots s ON s.id = b.slot_id JOIN tours t ON t.id = s.tour_id
+    WHERE ${isDemoUser(sql`b.tourist_id`)} AND ${isDemoUser(sql`t.guide_id`)})`;
+  await db()
+    .update(reviews)
+    .set({ hiddenByAdmin: hidden })
+    .where(and(eq(reviews.id, id), demoOnly ? demoReview : undefined));
   revalidatePath("/", "layout");
 }

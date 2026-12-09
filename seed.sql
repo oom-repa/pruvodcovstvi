@@ -3,6 +3,7 @@
 -- Předpoklad: v appce jsou zaregistrované účty demo@, admin@, petra@, karel@ a lucie@pruvodcovstvi-demo.cz.
 -- Spouští se jednou: npm run db:seed. Termíny jsou relativní k dnešku.
 -- Admin (admin@…) je admin díky env ADMIN_EMAILS; sloupec is_admin se už nepoužívá.
+-- Demo přihlášení (lib/demo-account.ts): demo-turista = demo@, demo-pruvodce = lucie@, demo = admin@.
 DO $$
 DECLARE
   demo text := (SELECT id::text FROM neon_auth."user" WHERE email = 'demo@pruvodcovstvi-demo.cz');

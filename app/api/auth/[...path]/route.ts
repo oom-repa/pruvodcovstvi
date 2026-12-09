@@ -22,12 +22,12 @@ export async function POST(request: Request, context: Context) {
   return auth().handler().POST(request, context);
 }
 
-/** Přihlášení `demo` / `demo` přepíše na demo účet (heslo z env DEMO_PASSWORD). */
+/** Přihlášení demo jménem a heslem `demo` přepíše na demo účet (heslo z env, viz lib/demo-account.ts). */
 async function withDemoLogin(request: Request): Promise<Request> {
   const body = await request.clone().json().catch(() => null);
   if (!body) return request;
   const email = String(body.email ?? "");
-  const resolved = resolveDemoLogin(email, String(body.password ?? ""), process.env.DEMO_PASSWORD);
+  const resolved = resolveDemoLogin(email, String(body.password ?? ""), process.env);
   if (resolved.email === email) return request;
   const headers = new Headers(request.headers);
   headers.delete("content-length");
