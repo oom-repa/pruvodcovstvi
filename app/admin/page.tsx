@@ -5,6 +5,7 @@ import { setGuideFlags, setReviewHidden, setTourHidden } from "@/app/actions";
 import { BookingList } from "@/components/booking-list";
 import { Stars } from "@/components/stars";
 import { requireProfile } from "@/lib/access";
+import { isDemoEmail } from "@/lib/demo-account";
 import { getRecentFeedback } from "@/lib/feedback";
 import { getAdminOverview, getAllBookings } from "@/lib/queries";
 
@@ -13,11 +14,13 @@ export default async function AdminPage() {
   const profile = await requireProfile();
   if (!profile.isAdmin) notFound();
   const [t, tf] = await Promise.all([getTranslations("admin"), getTranslations("adminFeedback")]);
-  const [overview, bookings, feedback] = await Promise.all([getAdminOverview(), getAllBookings(), getRecentFeedback()]);
+  const demoOnly = isDemoEmail(profile.email);
+  const [overview, bookings, feedback] = await Promise.all([getAdminOverview(demoOnly), getAllBookings(demoOnly), getRecentFeedback()]);
 
   return (
     <div className="space-y-10">
       <h1>{t("title")}</h1>
+      {demoOnly && <p className="rounded-xl bg-amber-50 p-3 text-amber-900">{t("demoNote")}</p>}
 
       <section className="space-y-3">
         <h2>{t("guides")}</h2>

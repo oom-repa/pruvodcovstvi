@@ -16,7 +16,17 @@
     "footer": "Local Guides connects travellers with local guides. Payment is made on site directly to the guide; the platform does not handle payments. Sample data is fictional."
   },
   "auth": {
-    "demoHint": "Try it: username demo, password demo",
+    "demoTitle": "Try it without signing up",
+    "demo_tourist": "Try as tourist {name}",
+    "demo_tourist_role": "tourist {name}",
+    "demo_tourist_desc": "A confirmed and a past booking, book another tour",
+    "demo_guide": "Try as guide {name}",
+    "demo_guide_role": "guide {name}",
+    "demo_guide_desc": "Verified guide with tours, dates and a pending request",
+    "demo_admin": "Try as the operator",
+    "demo_admin_role": "operator",
+    "demo_admin_desc": "Administration: approving guides, content, bookings",
+    "demoLogin": "{role} – {login}, password demo",
     "signInTitle": "Sign in",
     "signUpTitle": "Create an account",
     "name": "Name",
@@ -153,6 +163,7 @@
   "dashboard": {
     "becomeTitle": "Become a guide",
     "becomeIntro": "Fill in your profile. Once an admin approves it, your tours appear in the catalogue.",
+    "demoNoRoleChange": "A demo account cannot change its role. Try the guide side by signing in as {login} (password demo).",
     "title": "Guide",
     "publicProfile": "Public profile",
     "editProfile": "Edit guide profile",
@@ -187,6 +198,7 @@
   },
   "admin": {
     "title": "Administration",
+    "demoNote": "The demo operator account sees and changes only the sample data.",
     "guides": "Guides",
     "approved": "Approved",
     "pending": "Awaiting approval",

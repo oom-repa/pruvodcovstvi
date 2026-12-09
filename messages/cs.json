@@ -16,7 +16,17 @@
     "footer": "Průvodcovství propojuje turisty s místními průvodci. Platba probíhá na místě přímo průvodci, platforma platby nezprostředkovává. Ukázková data jsou smyšlená."
   },
   "auth": {
-    "demoHint": "Vyzkoušení: jméno demo, heslo demo",
+    "demoTitle": "Vyzkoušet bez registrace",
+    "demo_tourist": "Vyzkoušet jako turistka {name}",
+    "demo_tourist_role": "turistka {name}",
+    "demo_tourist_desc": "Potvrzená i proběhlá rezervace, rezervujte další prohlídku",
+    "demo_guide": "Vyzkoušet jako průvodkyně {name}",
+    "demo_guide_role": "průvodkyně {name}",
+    "demo_guide_desc": "Ověřená průvodkyně s prohlídkami, termíny a čekající žádostí",
+    "demo_admin": "Vyzkoušet jako provozovatel",
+    "demo_admin_role": "provozovatel",
+    "demo_admin_desc": "Administrace: schvalování průvodců, obsah, rezervace",
+    "demoLogin": "{role} – {login}, heslo demo",
     "signInTitle": "Přihlášení",
     "signUpTitle": "Registrace",
     "name": "Jméno",
@@ -153,6 +163,7 @@
   "dashboard": {
     "becomeTitle": "Staňte se průvodcem",
     "becomeIntro": "Vyplňte profil. Po schválení adminem se vaše prohlídky zobrazí v katalogu.",
+    "demoNoRoleChange": "Demo účet nemůže změnit roli. Stranu průvodce vyzkoušíte po přihlášení jako {login} (heslo demo).",
     "title": "Průvodce",
     "publicProfile": "Veřejný profil",
     "editProfile": "Upravit profil průvodce",
@@ -187,6 +198,7 @@
   },
   "admin": {
     "title": "Administrace",
+    "demoNote": "Demo účet provozovatele vidí a mění jen ukázková data.",
     "guides": "Průvodci",
     "approved": "Schválen",
     "pending": "Čeká na schválení",

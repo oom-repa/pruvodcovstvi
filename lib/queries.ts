@@ -1,6 +1,7 @@
-import { and, asc, desc, eq, gt, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, gt, sql, type AnyColumn, type SQL } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { db } from "@/lib/db";
+import { DEMO_DOMAIN } from "@/lib/demo-account";
 import { bookings, guides, profiles, reviews, tourPhotos, tourSlots, tours } from "@/lib/schema";
 import { contactsVisible, TIME_ZONE, type CatalogFilters } from "@/lib/tours";
 
@@ -10,6 +11,10 @@ import { contactsVisible, TIME_ZONE, type CatalogFilters } from "@/lib/tours";
 // - neveřejné prohlídky (koncept, skryté adminem, neschválený průvodce) vidí jen vlastník a admin.
 
 const isUuid = (id: string) => /^[0-9a-f-]{36}$/.test(id);
+
+/** Uživatel patří k ukázkovým datům (e-mail v doméně DEMO_DOMAIN); jen ta smí měnit demo provozovatel. */
+export const isDemoUser = (userId: SQL | AnyColumn) =>
+  sql<boolean>`${userId} IN (SELECT dp.user_id FROM profiles dp WHERE lower(dp.email) LIKE ${`%${DEMO_DOMAIN}`})`;
 
 /** Prohlídka je veřejná: zveřejněná, neskrytá a od schváleného průvodce. */
 const isPublic = sql<boolean>`(${tours.status} = 'published' AND NOT ${tours.hiddenByAdmin} AND ${guides.approved})`;
@@ -236,9 +241,12 @@ export function getGuideBookings(guideId: string) {
     .orderBy(sql`${bookings.status} = 'requested' DESC`, asc(tourSlots.startsAt));
 }
 
-/** Všechny rezervace (admin). */
-export function getAllBookings() {
-  return bookingList().orderBy(desc(bookings.createdAt)).limit(200);
+/** Všechny rezervace (admin); demo provozovatel jen ukázkové. */
+export function getAllBookings(demoOnly = false) {
+  return bookingList()
+    .where(demoOnly ? and(isDemoUser(bookings.touristId), isDemoUser(tours.guideId)) : undefined)
+    .orderBy(desc(bookings.createdAt))
+    .limit(200);
 }
 
 const nameOnly = (c: { name: string }) => ({ name: c.name, email: null, phone: null, whatsapp: null });
@@ -282,21 +290,24 @@ export async function getBookingForParty(id: string, userId: string) {
   };
 }
 
-/** Přehled pro admina: průvodci (neschválení první), všechny prohlídky, recenze. */
-export async function getAdminOverview() {
+/** Přehled pro admina: průvodci (neschválení první), všechny prohlídky, recenze; demo provozovatel jen ukázková data. */
+export async function getAdminOverview(demoOnly = false) {
   const [allGuides, allTours, allReviews] = await Promise.all([
     db()
       .select({ guide: guides, name: profiles.name, email: profiles.email })
       .from(guides)
       .innerJoin(profiles, eq(profiles.userId, guides.userId))
+      .where(demoOnly ? isDemoUser(guides.userId) : undefined)
       .orderBy(asc(guides.approved), desc(guides.createdAt)),
     db()
       .select({ id: tours.id, title: tours.title, city: tours.city, status: tours.status, hiddenByAdmin: tours.hiddenByAdmin, guideName: profiles.name, guideApproved: guides.approved })
       .from(tours)
       .innerJoin(guides, eq(guides.userId, tours.guideId))
       .innerJoin(profiles, eq(profiles.userId, tours.guideId))
+      .where(demoOnly ? isDemoUser(tours.guideId) : undefined)
       .orderBy(desc(tours.createdAt)),
     publicReviews()
+      .where(demoOnly ? and(isDemoUser(bookings.touristId), isDemoUser(tours.guideId)) : undefined)
       .orderBy(desc(reviews.createdAt))
       .limit(100),
   ]);

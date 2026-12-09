@@ -70,7 +70,8 @@ Turisté, hlavně zahraniční, a místní průvodci. Provozovatel schvaluje pr�
 - `lib/` – `tours.ts` (číselníky, stavy rezervace, formátování; čistá logika), `queries.ts` (čtení), `access.ts` (profil, průvodce, admin), `storage.ts` (S3), `upload.ts` (nahrání z prohlížeče), `schema.ts` (zrcadlí migrace)
 - `messages/cs.json`, `messages/en.json`, `i18n/request.ts` – texty a volba jazyka
 - `migrations/NNN_*.sql` + `scripts/migrate.mjs` – migrace (na Vercelu při produkčním buildu); nasazenou migraci needitovat, přidat novou
-- `seed.sql` + `seed/photos` + `npm run db:seed` – 3 fiktivní průvodci, 5 prohlídek s termíny, rezervace a 3 recenze (fotky jsou vlastní generované obrázky)
+- `seed.sql` + `seed/photos` + `scripts/seed.mjs` – demo účty, 3 fiktivní průvodci, 5 prohlídek s termíny, rezervace a 3 recenze (fotky jsou vlastní generované obrázky); běží samo při produkčním buildu
+- `lib/demo-account.ts` (přihlašovací jména demo účtů), `lib/demo-users.mjs` (založení demo účtů v `neon_auth`)
 - `lib/demo-data.ts` – turista bez rezervací dostane po přihlášení 3 ukázkové rezervace (proběhlou k recenzi, potvrzenou a čekající)
 - `tests/` – `node --test`
 
@@ -80,8 +81,8 @@ Turisté, hlavně zahraniční, a místní průvodci. Provozovatel schvaluje pr�
 cp .env.example .env.local   # hodnoty z Neon konzole (Postgres, Auth, Storage)
 npm install
 npm run db:migrate
-npm run dev                  # zaregistrujte demo@, admin@, petra@, karel@ a lucie@pruvodcovstvi-demo.cz
-npm run db:seed
+npm run db:seed              # demo účty (heslo z DEMO_PASSWORD) + ukázková data, idempotentně
+npm run dev
 npm test && npm run lint && npm run build
 ```
 
@@ -89,8 +90,18 @@ Docker: `docker build -t pruvodcovstvi . && docker run -p 3000:3000 --env-file .
 
 ## Nasazení (Vercel)
 
-Projekt napojený na repo, framework **Next.js** (výslovně), region `fra1`, build command `npm run vercel-build`, Node 22, proměnné z `.env.example` jako *sensitive*. V Neonu přidat produkční adresu do *Auth → trusted domains*. Postup: `PLAYBOOK.md` v `oom-repa/factory`.
+Projekt napojený na repo, framework **Next.js** (výslovně), region `fra1`, build command `npm run vercel-build` (migrace → demo účty a ukázková data → `next build`), Node 22, proměnné z `.env.example` jako *sensitive*. V Neonu přidat produkční adresu do *Auth → trusted domains*. Postup: `PLAYBOOK.md` v `oom-repa/factory`.
 
 Registrace jen pro pozvané: e-maily nebo domény (`@firma.cz`) z env `ALLOWED_EMAILS` (čárkami, typ *plain*; prázdné = nikdo, přihlášení existujících účtů funguje dál). Kontrolu v `app/api/auth` jde obejít přímým voláním Neon Auth, proto ji skutečně vynucuje blokující webhook Neon Auth `user.before_create` na `https://<adresa appky>/api/neon-auth-webhook` (*Settings → Better Auth → Webhooks*).
 
-Demo pro zájemce: přihlášení jménem `demo` a heslem `demo` server přeloží na demo účet `demo@pruvodcovstvi-demo.cz` (`lib/demo-account.ts`); jeho heslo je jen v env `DEMO_PASSWORD` (ve Vercelu typ sensitive).
+Demo pro zájemce: na přihlašovací stránce jsou tlačítka „Vyzkoušet jako …“, jeden personalizovaný demo účet pro každou roli (role + křestní jméno ze seedu), heslo vždy `demo`:
+
+| Jméno | Role | V appce | Co ukáže |
+|---|---|---|---|
+| `turista.dana` | turista | Dana Demová | potvrzená a proběhlé rezervace, rezervace další prohlídky |
+| `pruvodce.lucie` | průvodce | Lucie Příkladná | ověřená průvodkyně s prohlídkami, termíny a čekající žádostí (když žádná nečeká, turistka Dana o termín požádá sama) |
+| `provozovatel` | provozovatel | Admin Ukázkový | administrace |
+
+Skryté aliasy (na stránce se neukazují): `demo` / `demo` = provozovatel, starší `demo1`–`demo3` = turista, průvodce, provozovatel.
+
+**Jak to funguje:** Neon Auth chce e-mail a heslo aspoň 8 znaků, proto server (`app/api/auth`) přihlašovací jméno a `demo` přeloží na skrytý technický e-mail (`demo@`, `lucie@`, `admin@pruvodcovstvi-demo.cz`) a skutečné heslo z env `DEMO_PASSWORD` (sensitive, při buildu i za běhu). Účty nikdo neregistruje ručně: `scripts/seed.mjs` je při produkčním buildu po migracích idempotentně zapíše přímo do schématu `neon_auth` (`lib/demo-users.mjs`: uživatel s ověřeným e-mailem + credential účet s hashem hesla ve formátu Better Auth scrypt; nesouhlasící heslo srovná) a pak vloží ukázková data ze `seed.sql` (jen jednou) a nahraje chybějící seed fotky. Pojistka: když účty chybí, založí je první demo přihlášení. Demo provozovatel je admin natvrdo v kódu (`lib/auth.ts`), `ADMIN_EMAILS` je jen pro další adminy. Demo účty nemohou změnit roli a demo provozovatel vidí a mění jen ukázková data (účty v doméně `@pruvodcovstvi-demo.cz`).
