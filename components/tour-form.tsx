@@ -42,7 +42,8 @@ export function TourForm({ tour, update }: { tour?: Tour; update?: (form: FormDa
         const files = pickedFiles(form, "photos").slice(0, 5);
         form.delete("photos");
         (await uploadPhotos(files)).forEach((key) => form.append("photoKeys", key)); // v pořadí výběru
-        router.push(`/guide/tours/${await createTour(form)}`);
+        const id = await createTour(form);
+        router.push(`/guide/tours/${id}${form.get("status") === "draft" ? "" : "?published=1"}`);
       } catch (e) {
         if ((e as { digest?: string }).digest?.startsWith("NEXT_REDIRECT")) throw e;
         setError(t("error"));

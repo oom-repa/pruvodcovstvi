@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { addReview, changeBooking } from "@/app/actions";
 import { StatusBadge } from "@/components/booking-list";
+import { FeedbackQuestion } from "@/components/feedback-question";
 import { Stars } from "@/components/stars";
 import { requireProfile } from "@/lib/access";
 import { getBookingForParty } from "@/lib/queries";
@@ -14,9 +15,9 @@ export default async function BookingPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; new?: string }>;
 }) {
-  const [{ id }, { error }, profile] = await Promise.all([params, searchParams, requireProfile()]);
+  const [{ id }, { error, new: isNew }, profile] = await Promise.all([params, searchParams, requireProfile()]);
   const data = await getBookingForParty(id, profile.userId);
   if (!data) notFound();
   const locale = (await getLocale()) as Locale;
@@ -42,6 +43,7 @@ export default async function BookingPage({
       </div>
 
       <p className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-900">{t("payOnSite")}</p>
+      {isNew && data.as === "tourist" && <FeedbackQuestion question="afterBooking" />}
       {error === "capacity" && <p className="text-red-600">{t("capacityError")}</p>}
       {booking.message && (
         <div className="card">
