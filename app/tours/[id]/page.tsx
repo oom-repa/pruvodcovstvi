@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { requestBooking } from "@/app/actions";
+import { SlotRequest } from "@/components/slot-request";
 import { Rating, Stars } from "@/components/stars";
 import { currentProfile } from "@/lib/access";
 import { getTour } from "@/lib/queries";
@@ -140,6 +141,7 @@ export default async function TourPage({
                 {t("signInToBook")}
               </Link>
             )}
+            {!data.isOwner && <SlotRequest tourId={tour.id} />}
           </div>
         </aside>
       </div>

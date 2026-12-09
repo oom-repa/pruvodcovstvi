@@ -5,14 +5,15 @@ import { setGuideFlags, setReviewHidden, setTourHidden } from "@/app/actions";
 import { BookingList } from "@/components/booking-list";
 import { Stars } from "@/components/stars";
 import { requireProfile } from "@/lib/access";
+import { getRecentFeedback } from "@/lib/feedback";
 import { getAdminOverview, getAllBookings } from "@/lib/queries";
 
 /** Admin: schvalování průvodců, badge ověření, skrytí prohlídek a recenzí, přehled rezervací. */
 export default async function AdminPage() {
   const profile = await requireProfile();
   if (!profile.isAdmin) notFound();
-  const t = await getTranslations("admin");
-  const [overview, bookings] = await Promise.all([getAdminOverview(), getAllBookings()]);
+  const [t, tf] = await Promise.all([getTranslations("admin"), getTranslations("adminFeedback")]);
+  const [overview, bookings, feedback] = await Promise.all([getAdminOverview(), getAllBookings(), getRecentFeedback()]);
 
   return (
     <div className="space-y-10">
@@ -78,6 +79,43 @@ export default async function AdminPage() {
       <section className="space-y-3">
         <h2>{t("bookings")}</h2>
         <BookingList rows={bookings} as="admin" />
+      </section>
+
+      <section className="space-y-3">
+        <h2>{tf("title")}</h2>
+        {feedback.length === 0 && <p className="text-sm text-stone-500">{tf("empty")}</p>}
+        <ul className="divide-y divide-stone-200 rounded-2xl border border-stone-200 bg-white text-sm">
+          {feedback.map((f) => (
+            <li key={f.id} className="space-y-1 p-3" data-testid="admin-feedback">
+              <p className="flex flex-wrap items-center gap-2">
+                <span className="badge-muted">{tf(`kinds.${f.kind as "chyba" | "napad" | "dojem" | "otazka" | "poptavka"}`)}</span>
+                {f.question && <span className="text-stone-500">{f.question}</span>}
+                {f.rating && <span>{f.rating === "nahoru" ? "👍" : "👎"}</span>}
+                <span className="ml-auto text-xs text-stone-400">
+                  {f.createdAt.toLocaleString("cs-CZ")} · {[f.who, f.od && `od=${f.od}`, f.account, f.role, f.locale].filter(Boolean).join(" · ")}
+                </span>
+              </p>
+              {f.message && <p className="whitespace-pre-line">{f.message}</p>}
+              <p className="text-xs text-stone-400">
+                {f.tourId ? (
+                  <Link href={`/tours/${f.tourId}`} className="underline">
+                    {f.pageUrl}
+                  </Link>
+                ) : (
+                  f.pageUrl
+                )}
+                {f.githubIssueUrl && (
+                  <>
+                    {" · "}
+                    <a href={f.githubIssueUrl} className="underline">
+                      {tf("issue")}
+                    </a>
+                  </>
+                )}
+              </p>
+            </li>
+          ))}
+        </ul>
       </section>
     </div>
   );

@@ -60,6 +60,8 @@ Turisté, hlavně zahraniční, a místní průvodci. Provozovatel schvaluje pr�
 5. **Recenze:** po dokončení turista dá 1–5 hvězd + text; průměr na prohlídce i profilu průvodce (`/guides/[id]`).
 6. **Admin** (`/admin`): schválení průvodců, badge „Ověřený průvodce“, skrytí prohlídky nebo recenze, přehled rezervací. Admin = účet, jehož e-mail je v env `ADMIN_EMAILS` (čárkami oddělený seznam); sloupec `profiles.is_admin` se už nepoužívá.
 
+6. **Zpětná vazba:** plovoucí tlačítko „Zpětná vazba“ / „Feedback“ na každé stránce i bez přihlášení (Chyba / Nápad / Dojem, diktování, nepovinné „Kdo jste“). Přiloží se adresa stránky, verze (commit), účet a role, jazyk, prohlížeč, okno a poslední chyba z konzole. Otázky ve správnou chvíli (nejvýš jedna za návštěvu): po odeslání rezervace „Co vám na stránce chybělo?“, po zveřejnění prohlídky „Co vás zdrželo?“. Na detailu prohlídky pole „Jaký den a jazyk hledáte?“ uloží poptávku termínu, kterou průvodce vidí u úprav prohlídky. Vše jde do tabulky `feedback` (přehled v `/admin`) a s env `FEEDBACK_GITHUB_TOKEN` i jako issue do `FEEDBACK_GITHUB_REPO` (výchozí `oom-repa/zpetna-vazba`, štítek `pruvodcovstvi`). Osobní odkaz `?od=jmeno` se uloží do cookie a přidá ke všemu, co ten člověk pošle.
+
 **Oprávnění** (v zadání RLS) hlídá server: zápisy v `app/actions.ts` kontrolují přihlášení a vlastníka, kontakty a přesný sraz čte jen `getBookingForParty` (`lib/queries.ts`) pro strany potvrzené rezervace, neveřejné prohlídky vidí jen vlastník a admin. **Kapacita** se zvyšuje až při potvrzení jedním podmíněným `UPDATE … WHERE booked_count + persons <= capacity` (+ `CHECK` v tabulce), takže se nepřekročí ani při souběhu.
 
 ## Struktura

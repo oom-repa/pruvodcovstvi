@@ -102,12 +102,18 @@ export async function createTour(form: FormData) {
 
 export async function updateTour(id: string, form: FormData) {
   const { profile } = await requireGuide();
+  const values = tourValues(form);
+  const [before] = await db()
+    .select({ status: tours.status })
+    .from(tours)
+    .where(and(eq(tours.id, id), eq(tours.guideId, profile.userId)));
   await db()
     .update(tours)
-    .set(tourValues(form))
+    .set(values)
     .where(and(eq(tours.id, id), eq(tours.guideId, profile.userId)));
   revalidatePath(`/guide/tours/${id}`);
-  redirect(`/guide/tours/${id}`);
+  // Právě zveřejněná prohlídka (z konceptu) → stránka se zeptá „Co vás zdrželo?“
+  redirect(`/guide/tours/${id}${before?.status === "draft" && values.status === "published" ? "?published=1" : ""}`);
 }
 
 /** Nový termín: datum a čas v pražském čase, kapacita nejvýš max. skupina. */
@@ -153,7 +159,7 @@ export async function requestBooking(slotId: string, form: FormData) {
     .insert(bookings)
     .values({ slotId, touristId: profile.userId, persons, message: text(form, "message") })
     .returning({ id: bookings.id });
-  redirect(`/bookings/${booking.id}`);
+  redirect(`/bookings/${booking.id}?new=1`);
 }
 
 /** Změna stavu rezervace stranou, které to bookingActions povolí. */

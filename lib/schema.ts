@@ -78,3 +78,25 @@ export const reviews = pgTable("reviews", {
   hiddenByAdmin: boolean("hidden_by_admin").notNull().default(false),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+// Zpětná vazba (migrations/002_feedback.sql). Kind/rating viz lib/feedback-format.ts.
+export const feedback = pgTable("feedback", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  kind: text("kind").notNull(),
+  question: text("question"),
+  rating: text("rating"),
+  message: text("message"),
+  who: text("who"),
+  od: text("od"),
+  tourId: uuid("tour_id"),
+  locale: text("locale"),
+  pageUrl: text("page_url"),
+  appVersion: text("app_version"),
+  account: text("account"),
+  role: text("role"),
+  userAgent: text("user_agent"),
+  viewport: text("viewport"),
+  lastError: text("last_error"),
+  githubIssueUrl: text("github_issue_url"),
+});
