@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
+import { FeedbackWidget } from "@/components/feedback-widget";
 import { LocaleSwitch } from "@/components/locale-switch";
 import { SignOutButton } from "@/components/sign-out-button";
 import { currentProfile, getOwnGuide } from "@/lib/access";
@@ -55,7 +56,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </nav>
           </header>
           <main className="mx-auto max-w-6xl px-4 py-6">{children}</main>
-          <footer className="mx-auto max-w-6xl px-4 pt-4 pb-10 text-xs text-stone-500">{t("footer")}</footer>
+          <footer className="mx-auto max-w-6xl px-4 pt-4 pb-20 text-xs text-stone-500">{t("footer")}</footer>
+          <FeedbackWidget />
         </NextIntlClientProvider>
       </body>
     </html>

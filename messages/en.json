@@ -217,5 +217,57 @@
   "notFound": {
     "title": "Page not found",
     "back": "Back to tours"
+  },
+  "feedback": {
+    "button": "Feedback",
+    "title": "Feedback",
+    "close": "Close",
+    "kinds": {
+      "chyba": "Bug",
+      "napad": "Idea",
+      "dojem": "Impression"
+    },
+    "placeholders": {
+      "chyba": "What isn't working?",
+      "napad": "What are you missing?",
+      "dojem": "How does the app feel to you?"
+    },
+    "who": "Who are you? (optional)",
+    "send": "Send",
+    "sending": "Sending…",
+    "thanks": "Thanks, we got it. We read every message.",
+    "another": "Write another",
+    "error": "Sending failed, please try again.",
+    "attached": "We attach the page address, browser and technical error details, nothing you entered in the app.",
+    "dictate": "Dictate",
+    "dictateStop": "Stop dictation",
+    "questions": {
+      "afterBooking": "What was missing on the page?",
+      "afterPublish": "What held you up?",
+      "missingSlot": "What day and language are you looking for?"
+    },
+    "thumbUp": "Thumbs up",
+    "thumbDown": "Thumbs down",
+    "oneSentence": "One sentence (optional)",
+    "questionThanks": "Thanks for your answer, it helps a lot.",
+    "slotRequestTitle": "No suitable date?",
+    "slotRequestPlaceholder": "e.g. Saturday 14 June morning, German",
+    "slotRequestThanks": "Thanks! The guide will see which date you are looking for."
+  },
+  "slotRequests": {
+    "title": "Date requests",
+    "empty": "No one has asked for another date yet."
+  },
+  "adminFeedback": {
+    "title": "Feedback and date requests",
+    "empty": "No feedback yet.",
+    "kinds": {
+      "chyba": "Bug",
+      "napad": "Idea",
+      "dojem": "Impression",
+      "otazka": "Question",
+      "poptavka": "Date request"
+    },
+    "issue": "issue"
   }
 }

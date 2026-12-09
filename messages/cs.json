@@ -217,5 +217,57 @@
   "notFound": {
     "title": "Stránka nenalezena",
     "back": "Zpět na prohlídky"
+  },
+  "feedback": {
+    "button": "Zpětná vazba",
+    "title": "Zpětná vazba",
+    "close": "Zavřít",
+    "kinds": {
+      "chyba": "Chyba",
+      "napad": "Nápad",
+      "dojem": "Dojem"
+    },
+    "placeholders": {
+      "chyba": "Co nefunguje?",
+      "napad": "Co vám chybí?",
+      "dojem": "Jak na vás appka působí?"
+    },
+    "who": "Kdo jste? (nepovinné)",
+    "send": "Odeslat",
+    "sending": "Odesílám…",
+    "thanks": "Díky, dorazilo to. Každou zprávu čteme.",
+    "another": "Napsat další",
+    "error": "Odeslání se nepovedlo, zkuste to prosím znovu.",
+    "attached": "Přiložíme adresu stránky, prohlížeč a technické údaje o chybě, nic z toho, co jste do appky vyplnili.",
+    "dictate": "Diktovat",
+    "dictateStop": "Zastavit diktování",
+    "questions": {
+      "afterBooking": "Co vám na stránce chybělo?",
+      "afterPublish": "Co vás zdrželo?",
+      "missingSlot": "Jaký den a jazyk hledáte?"
+    },
+    "thumbUp": "Palec nahoru",
+    "thumbDown": "Palec dolů",
+    "oneSentence": "Jedna věta (nepovinné)",
+    "questionThanks": "Díky za odpověď, hodně nám pomůže.",
+    "slotRequestTitle": "Nenašli jste vhodný termín?",
+    "slotRequestPlaceholder": "např. sobota 14. 6. dopoledne, němčina",
+    "slotRequestThanks": "Díky! Průvodce uvidí, jaký termín hledáte."
+  },
+  "slotRequests": {
+    "title": "Poptávky termínů",
+    "empty": "Zatím nikdo nepoptal jiný termín."
+  },
+  "adminFeedback": {
+    "title": "Zpětná vazba a poptávky",
+    "empty": "Zatím žádná zpětná vazba.",
+    "kinds": {
+      "chyba": "Chyba",
+      "napad": "Nápad",
+      "dojem": "Dojem",
+      "otazka": "Otázka",
+      "poptavka": "Poptávka termínu"
+    },
+    "issue": "issue"
   }
 }

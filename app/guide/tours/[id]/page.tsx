@@ -2,18 +2,26 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { addSlot, deleteSlot, updateTour } from "@/app/actions";
+import { FeedbackQuestion } from "@/components/feedback-question";
 import { TourForm } from "@/components/tour-form";
 import { requireProfile } from "@/lib/access";
+import { getSlotRequests } from "@/lib/feedback";
 import { getOwnTour } from "@/lib/queries";
 import { formatSlot, type Locale } from "@/lib/tours";
 
 /** Úprava vlastní prohlídky a vypisování termínů (datum + čas + kapacita). */
-export default async function EditTourPage({ params }: { params: Promise<{ id: string }> }) {
-  const [{ id }, profile] = await Promise.all([params, requireProfile()]);
+export default async function EditTourPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ published?: string }>;
+}) {
+  const [{ id }, { published }, profile] = await Promise.all([params, searchParams, requireProfile()]);
   const tour = await getOwnTour(id, profile.userId);
   if (!tour) notFound();
   const locale = (await getLocale()) as Locale;
-  const t = await getTranslations("slots");
+  const [t, tr, slotRequests] = await Promise.all([getTranslations("slots"), getTranslations("slotRequests"), getSlotRequests(tour.id)]);
   const now = new Date();
 
   return (
@@ -25,6 +33,7 @@ export default async function EditTourPage({ params }: { params: Promise<{ id: s
             {t("view")}
           </Link>
         </div>
+        {published && tour.status === "published" && <FeedbackQuestion question="afterPublish" />}
         <TourForm tour={tour} update={updateTour.bind(null, tour.id)} />
       </div>
       <aside className="space-y-4">
@@ -52,6 +61,17 @@ export default async function EditTourPage({ params }: { params: Promise<{ id: s
                     <button className="text-red-700 hover:underline">{t("delete")}</button>
                   </form>
                 )}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="card space-y-2" data-testid="slot-requests">
+          <h2>{tr("title")}</h2>
+          {slotRequests.length === 0 && <p className="text-sm text-stone-500">{tr("empty")}</p>}
+          <ul className="divide-y divide-stone-200 text-sm">
+            {slotRequests.map((r) => (
+              <li key={r.id} className="py-2">
+                {r.message} <span className="text-stone-400">· {r.createdAt.toLocaleDateString(locale === "cs" ? "cs-CZ" : "en-GB")}</span>
               </li>
             ))}
           </ul>
