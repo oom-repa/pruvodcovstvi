@@ -1,9 +1,10 @@
 -- Fiktivní ukázková data: 3 schválení průvodci, 5 prohlídek s termíny, rezervace a 3 recenze.
 -- Fotky jsou vlastní generované obrázky v seed/photos (nahraje je scripts/seed.mjs).
--- Předpoklad: v appce jsou zaregistrované účty demo@, admin@, petra@, karel@ a lucie@pruvodcovstvi-demo.cz.
--- Spouští se jednou: npm run db:seed. Termíny jsou relativní k dnešku.
--- Admin (admin@…) je admin díky env ADMIN_EMAILS; sloupec is_admin se už nepoužívá.
--- Demo přihlášení (lib/demo-account.ts): demo-turista = demo@, demo-pruvodce = lucie@, demo = admin@.
+-- Spouští se automaticky při produkčním buildu (scripts/seed.mjs po migracích), idempotentně:
+-- účty demo@, admin@, petra@, karel@ a lucie@pruvodcovstvi-demo.cz předtím založí lib/demo-users.mjs,
+-- data se vloží jen jednou. Termíny jsou relativní k dnešku.
+-- Admin (admin@…) je admin natvrdo v kódu (lib/auth.ts) nebo přes env ADMIN_EMAILS; sloupec is_admin se už nepoužívá.
+-- Demo přihlášení (lib/demo-account.ts): demo1 = demo@ (turista), demo2 = lucie@ (průvodce), demo3 / demo = admin@ (provozovatel).
 DO $$
 DECLARE
   demo text := (SELECT id::text FROM neon_auth."user" WHERE email = 'demo@pruvodcovstvi-demo.cz');
@@ -17,7 +18,7 @@ DECLARE
   b uuid;
 BEGIN
   IF demo IS NULL OR adm IS NULL OR petra IS NULL OR karel IS NULL OR lucie IS NULL THEN
-    RAISE EXCEPTION 'Nejdřív zaregistrujte demo@, admin@, petra@, karel@ a lucie@pruvodcovstvi-demo.cz';
+    RAISE EXCEPTION 'Chybí demo účty demo@, admin@, petra@, karel@ nebo lucie@pruvodcovstvi-demo.cz (zakládá je scripts/seed.mjs)';
   END IF;
   IF EXISTS (SELECT 1 FROM guides WHERE user_id IN (petra, karel, lucie)) THEN
     RAISE NOTICE 'seed: data už existují';

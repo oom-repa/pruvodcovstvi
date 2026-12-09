@@ -70,7 +70,7 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
             >
               <b>{t(`demo_${a.role}`)}</b>
               <span className="block text-sm text-stone-500">{t(`demo_${a.role}_desc`)}</span>
-              <span className="block text-xs text-stone-400">{t("demoLogin", { login: a.login })}</span>
+              <span className="block text-xs text-stone-400">{t("demoLogin", { login: a.login, role: t(`demo_${a.role}_role`) })}</span>
             </button>
           ))}
         </div>
