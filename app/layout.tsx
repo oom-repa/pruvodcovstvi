@@ -28,6 +28,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 {t("brand")}
               </Link>
               <Link href="/">{t("catalog")}</Link>
+              <Link href="/o-demu" className="text-stone-500">
+                {t("aboutDemo")}
+              </Link>
               {profile && (
                 <>
                   <Link href="/bookings">{t("myBookings")}</Link>

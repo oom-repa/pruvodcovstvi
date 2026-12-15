@@ -13,7 +13,8 @@
     "signIn": "Sign in",
     "signUp": "Sign up",
     "signOut": "Sign out",
-    "footer": "Local Guides connects travellers with local guides. Payment is made on site directly to the guide; the platform does not handle payments. Sample data is fictional."
+    "footer": "Local Guides connects travellers with local guides. Payment is made on site directly to the guide; the platform does not handle payments. Sample data is fictional.",
+    "aboutDemo": "About this demo"
   },
   "auth": {
     "demoTitle": "Try it without signing up",
@@ -37,7 +38,8 @@
     "haveAccount": "I already have an account",
     "noAccount": "No account yet? Sign up",
     "wrongPassword": "Wrong email or password",
-    "failed": "Something went wrong"
+    "failed": "Something went wrong",
+    "aboutDemo": "What the demo can do and how to present it (About this demo)"
   },
   "catalog": {
     "title": "Discover the city with locals",
@@ -278,5 +280,51 @@
     "hint": "Deletes demo data including test leftovers and loads the default set with dates relative to today. Demo accounts for all roles keep working. Feedback is kept.",
     "done": "Done, the demo is back to its default state.",
     "error": "Regeneration failed, please try again."
+  },
+  "about": {
+    "title": "About this demo",
+    "purposeTitle": "What the app is for",
+    "purpose": "Průvodcovství connects tourists, mostly from abroad, with local guides. A guide lists a tour with dates, a tourist picks a date and sends a booking request, the guide confirms it and both sides then see contacts and the exact meeting point. Payment happens on site, directly to the guide.",
+    "fictional": "All data in the demo are made up: guides, tours, bookings, reviews and contacts.",
+    "rolesTitle": "Roles and demo accounts",
+    "rolesIntro": "On the sign-in page just click “Try as …”; the password is always demo.",
+    "roles": [
+      "Tourist Dana (turista.dana): searches tours, sends booking requests, sees her bookings and writes reviews.",
+      "Guide Lucie (pruvodce.lucie): manages her profile, tours and dates, confirms or declines requests.",
+      "Operator (provozovatel): approves guides, grants the verified badge, hides inappropriate content and sees all bookings.",
+      "Visitor without an account: browses the catalogue and tour details without signing in."
+    ],
+    "worksTitle": "What really works",
+    "works": [
+      "Catalogue with city, language, date and price filters; tour detail with photos, dates and reviews.",
+      "The whole booking flow: request, confirmation or rejection by the guide, cancellation, marking as completed or no-show.",
+      "Date capacity is enforced in the database and is never exceeded, even with simultaneous confirmations.",
+      "Contacts and the exact meeting point appear only after confirmation.",
+      "Reviews only for completed bookings; average rating on the tour and on the guide profile.",
+      "Guides create tours with photos and add dates; a new guide stays hidden until the operator approves them.",
+      "Administration: approvals, verified badge, hiding a tour or review, overview of bookings.",
+      "Czech and English interface, works on mobile.",
+      "Feedback button on every page."
+    ],
+    "simulatedTitle": "What is simulated or missing",
+    "simulated": [
+      "No payments on purpose: tourists pay on site, directly to the guide.",
+      "No e-mails or text messages are sent; everything is visible in the app only.",
+      "The demo tourist gets sample bookings automatically and the demo guide always has at least one pending request (created by the system on behalf of the demo tourist).",
+      "Sign-up is open to invited e-mails only; use the demo accounts to try the app.",
+      "The demo operator sees and changes sample data only.",
+      "Calendars, chat, maps and location search are out of the prototype's scope."
+    ],
+    "stepsTitle": "Suggested walkthrough (5 minutes)",
+    "steps": [
+      "Without signing in, open the catalogue, switch to English (EN, top right) and filter Prague.",
+      "Sign in as tourist Dana, open a tour and send a booking request for 4 people.",
+      "Sign out, sign in as guide Lucie and confirm the request in the Guide section; you will see the tourist's contact and the meeting point.",
+      "As tourist Dana open Bookings, review a completed tour and check the average on the tour page.",
+      "As the operator open Admin: guide approvals, hiding content and the bookings overview."
+    ],
+    "resetTitle": "Reset the demo",
+    "resetSignIn": "The “Regenerate demo data” button is visible to the operator (sign in as provozovatel, here or in Admin).",
+    "tryIt": "Try the demo"
   }
 }

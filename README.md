@@ -64,6 +64,50 @@ Turisté, hlavně zahraniční, a místní průvodci. Provozovatel schvaluje pr�
 
 **Oprávnění** (v zadání RLS) hlídá server: zápisy v `app/actions.ts` kontrolují přihlášení a vlastníka, kontakty a přesný sraz čte jen `getBookingForParty` (`lib/queries.ts`) pro strany potvrzené rezervace, neveřejné prohlídky vidí jen vlastník a admin. **Kapacita** se zvyšuje až při potvrzení jedním podmíněným `UPDATE … WHERE booked_count + persons <= capacity` (+ `CHECK` v tabulce), takže se nepřekročí ani při souběhu.
 
+## Demo
+
+Stejný text je v aplikaci na stránce **O tomto demu** (`/o-demu`, odkaz v horní liště i na přihlašovací stránce, česky i anglicky; texty v `messages/*.json`, klíč `about`).
+
+Průvodcovství propojuje turisty, hlavně zahraniční, s místními průvodci. Průvodce vypíše prohlídku s termíny, turista si vybere termín a pošle žádost o rezervaci, průvodce ji potvrdí a obě strany pak uvidí kontakty a přesné místo srazu. Platí se na místě přímo průvodci. Všechna data v demu jsou vymyšlená: průvodci, prohlídky, rezervace, recenze i kontakty.
+
+**Role a demo účty** – Na přihlašovací stránce stačí kliknout na „Vyzkoušet jako …“, heslo je vždy demo.
+
+- Turistka Dana (turista.dana): hledá prohlídky, posílá žádosti o rezervaci, vidí své rezervace a píše recenze.
+- Průvodkyně Lucie (pruvodce.lucie): spravuje profil, prohlídky a termíny, potvrzuje nebo odmítá žádosti.
+- Provozovatel (provozovatel): schvaluje průvodce, uděluje badge ověření, skrývá závadný obsah a vidí všechny rezervace.
+- Turista bez účtu: prohlíží katalog a detail prohlídek, bez přihlášení.
+
+**Co skutečně funguje**
+
+- Katalog s filtry město, jazyk, datum a cena; detail prohlídky s fotkami, termíny a recenzemi.
+- Celá rezervace: žádost, potvrzení nebo odmítnutí průvodcem, zrušení, označení proběhlo nebo nedorazil.
+- Kapacita termínu se hlídá v databázi a nepřekročí se ani při souběžném potvrzení.
+- Kontakty a přesné místo srazu se ukážou až po potvrzení.
+- Recenze jen k proběhlé rezervaci; průměr hodnocení na prohlídce i na profilu průvodce.
+- Průvodce zakládá prohlídky s fotkami a vypisuje termíny; nový průvodce je neveřejný do schválení provozovatelem.
+- Administrace: schvalování, badge ověření, skrytí prohlídky nebo recenze, přehled rezervací.
+- Přepínání rozhraní česky a anglicky, ovládání na mobilu.
+- Zpětná vazba tlačítkem na každé stránce.
+
+**Co je simulované nebo chybí**
+
+- Platby záměrně nejsou: platí se na místě přímo průvodci.
+- Nechodí žádné e-maily ani SMS; vše je vidět jen v aplikaci.
+- Demo turistka dostane ukázkové rezervace automaticky a demo průvodkyně má vždy aspoň jednu čekající žádost (založí ji systém za demo turistku).
+- Registrace je otevřená jen pro pozvané e-maily; pro ukázku slouží demo účty.
+- Demo provozovatel vidí a mění jen ukázková data.
+- Kalendáře, chat, mapy a hledání podle polohy nejsou v rozsahu prototypu.
+
+**Doporučený postup ukázky (5 minut)**
+
+1. Bez přihlášení otevřete katalog, přepněte do angličtiny (EN vpravo nahoře) a vyfiltrujte Prahu.
+2. Přihlaste se jako turistka Dana, otevřete prohlídku a pošlete žádost o rezervaci pro 4 osoby.
+3. Odhlaste se, přihlaste se jako průvodkyně Lucie a v sekci Průvodce žádost potvrďte; uvidíte kontakt na turistku a místo srazu.
+4. Jako turistka Dana otevřete Rezervace, u proběhlé prohlídky napište recenzi a podívejte se na průměr na prohlídce.
+5. Jako provozovatel otevřete Admin: schvalování průvodců, skrytí obsahu a přehled rezervací.
+
+**Vrátit demo do výchozího stavu** – tlačítko „Přegenerovat demo data“ v `/admin` a na stránce O tomto demu (jen pro provozovatele).
+
 ## Struktura
 
 - `app/` – stránky, server actions (`app/actions.ts`), `app/api/health`
