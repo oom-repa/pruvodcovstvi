@@ -1,17 +1,22 @@
 "use server";
 
 import { and, eq, sql } from "drizzle-orm";
+import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import pg from "pg";
 import { getOwnGuide, requireGuide, requireProfile } from "@/lib/access";
 import { requireAdmin } from "@/lib/auth";
+import { saveTranslationsFromForm } from "@/lib/content-translations";
 import { db } from "@/lib/db";
 import { isDemoEmail } from "@/lib/demo-account";
-import { getBookingForParty, isDemoUser } from "@/lib/queries";
+import { resetDemoData } from "@/lib/demo-seed.mjs";
+import { ensureDemoUsers } from "@/lib/demo-users.mjs";
+import { getBookingForParty, getGuestBooking, GUEST_PREFIX, isDemoUser } from "@/lib/queries";
 import { bookings, guides, profiles, reviews, tourPhotos, tourSlots, tours } from "@/lib/schema";
 import { newPhotoKey, uploadUrl } from "@/lib/storage";
-import { bookingActions, CURRENCIES, freeSeats, LANGUAGES, TIME_ZONE, type BookingAction, type Currency, type Language } from "@/lib/tours";
+import { bookingActions, CURRENCIES, freeSeats, LANGUAGES, parseGuestContact, TIME_ZONE, type BookingAction, type BookingStatus, type Currency, type Language } from "@/lib/tours";
 
 // Všechny zápisy. Každá akce si ověří přihlášení a vlastnictví (v zadání „RLS“).
 
@@ -64,6 +69,7 @@ export async function saveGuide(form: FormData) {
     .values({ userId: profile.userId, ...values, photoKey })
     .onConflictDoUpdate({ target: guides.userId, set: photoKey ? { ...values, photoKey } : values });
   await db().update(profiles).set({ role: "guide" }).where(eq(profiles.userId, profile.userId));
+  await saveTranslationsFromForm("guide", profile.userId, { whyMe: values.whyMe, bio: values.bio }, form);
   revalidatePath("/", "layout");
   redirect("/guide");
 }
@@ -86,13 +92,17 @@ function tourValues(form: FormData) {
   };
 }
 
+const translatableTour = (v: ReturnType<typeof tourValues>) => ({ title: v.title, description: v.description, highlights: v.highlights });
+
 /** Nová prohlídka; fotky už jsou nahrané v Object Storage, přichází jen jejich klíče. Vrací id. */
 export async function createTour(form: FormData) {
   const { profile } = await requireGuide();
+  const values = tourValues(form);
   const [tour] = await db()
     .insert(tours)
-    .values({ guideId: profile.userId, ...tourValues(form) })
+    .values({ guideId: profile.userId, ...values })
     .returning({ id: tours.id });
+  await saveTranslationsFromForm("tour", tour.id, translatableTour(values), form);
   const keys = ownKeys(form, profile.userId);
   if (keys.length) {
     await db()
@@ -110,10 +120,12 @@ export async function updateTour(id: string, form: FormData) {
     .select({ status: tours.status })
     .from(tours)
     .where(and(eq(tours.id, id), eq(tours.guideId, profile.userId)));
-  await db()
+  const updated = await db()
     .update(tours)
     .set(values)
-    .where(and(eq(tours.id, id), eq(tours.guideId, profile.userId)));
+    .where(and(eq(tours.id, id), eq(tours.guideId, profile.userId)))
+    .returning({ id: tours.id });
+  if (updated.length) await saveTranslationsFromForm("tour", id, translatableTour(values), form);
   revalidatePath(`/guide/tours/${id}`);
   // Právě zveřejněná prohlídka (z konceptu) → stránka se zeptá „Co vás zdrželo?“
   redirect(`/guide/tours/${id}${before?.status === "draft" && values.status === "published" ? "?published=1" : ""}`);
@@ -186,21 +198,64 @@ export async function changeBooking(id: string, action: Exclude<BookingAction, "
       return true;
     });
     if (!ok) redirect(`/bookings/${id}?error=capacity`);
-  } else if (action === "cancel" && data.booking.status === "confirmed") {
-    // Zrušení potvrzené rezervace místa zase uvolní.
-    await db().transaction(async (tx) => {
-      await tx.update(bookings).set({ status: "cancelled" }).where(eq(bookings.id, id));
-      await tx
-        .update(tourSlots)
-        .set({ bookedCount: sql`${tourSlots.bookedCount} - ${data.booking.persons}` })
-        .where(eq(tourSlots.id, data.slot.id));
-    });
+  } else if (action === "cancel") {
+    await cancelBooking(data);
   } else {
     const status = { reject: "rejected", cancel: "cancelled", complete: "completed", no_show: "no_show" } as const;
     await db().update(bookings).set({ status: status[action] }).where(eq(bookings.id, id));
   }
   revalidatePath(`/bookings/${id}`);
   revalidatePath("/guide");
+}
+
+/** Zrušení rezervace; u potvrzené se místa zase uvolní. */
+async function cancelBooking(data: { booking: { id: string; status: BookingStatus; persons: number }; slot: { id: string } }) {
+  await db().transaction(async (tx) => {
+    const [cancelled] = await tx
+      .update(bookings)
+      .set({ status: "cancelled" })
+      .where(and(eq(bookings.id, data.booking.id), eq(bookings.status, data.booking.status)))
+      .returning({ id: bookings.id });
+    if (cancelled && data.booking.status === "confirmed") {
+      await tx
+        .update(tourSlots)
+        .set({ bookedCount: sql`${tourSlots.bookedCount} - ${data.booking.persons}` })
+        .where(eq(tourSlots.id, data.slot.id));
+    }
+  });
+}
+
+/**
+ * Žádost o rezervaci bez účtu: jméno, e-mail nebo WhatsApp, počet osob a zpráva. Host dostane profil
+ * s id „guest:…“ (bez přihlášení) a stav rezervace sleduje na tajném odkazu /r/<id rezervace>.
+ */
+export async function requestGuestBooking(slotId: string, form: FormData) {
+  const [slot] = await db().select().from(tourSlots).where(eq(tourSlots.id, slotId));
+  if (!slot) throw new Error("Not found");
+  const contact = parseGuestContact({ name: text(form, "name"), email: text(form, "email"), whatsapp: text(form, "whatsapp") });
+  if (!contact) redirect(`/tours/${slot.tourId}?error=guest`);
+  const persons = Math.max(1, Math.round(Number(text(form, "persons")) || 1));
+  if (persons > freeSeats(slot) || slot.startsAt <= new Date()) redirect(`/tours/${slot.tourId}?error=capacity`);
+  const userId = `${GUEST_PREFIX}${randomUUID()}`;
+  const booking = await db().transaction(async (tx) => {
+    await tx.insert(profiles).values({ userId, ...contact, role: "tourist" });
+    const [created] = await tx
+      .insert(bookings)
+      .values({ slotId, touristId: userId, persons, message: text(form, "message") })
+      .returning({ id: bookings.id });
+    return created;
+  });
+  redirect(`/r/${booking.id}?new=1`);
+}
+
+/** Host zruší svou rezervaci z odkazu. */
+export async function cancelGuestBooking(id: string) {
+  const data = await getGuestBooking(id);
+  if (!data) throw new Error("Not found");
+  const allowed = bookingActions({ ...data.booking, startsAt: data.slot.startsAt, hasReview: !!data.review }, "tourist");
+  if (!allowed.includes("cancel")) throw new Error("Not allowed");
+  await cancelBooking(data);
+  revalidatePath(`/r/${id}`);
 }
 
 /** Recenze turisty k dokončené rezervaci (jedna na rezervaci). */
@@ -247,5 +302,23 @@ export async function setReviewHidden(id: string, hidden: boolean) {
     .update(reviews)
     .set({ hiddenByAdmin: hidden })
     .where(and(eq(reviews.id, id), demoOnly ? demoReview : undefined));
+  revalidatePath("/", "layout");
+}
+
+/**
+ * „Přegenerovat demo data“: smaže všechna demo data a nahraje výchozí sadu znovu (lib/demo-seed.mjs),
+ * včetně demo účtů pro všechny role a termínů relativních k dnešku. Smí každý admin, i demo provozovatel.
+ */
+export async function regenerateDemoData() {
+  await requireAdmin();
+  const client = new pg.Client({ connectionString: process.env.DATABASE_URL });
+  await client.connect();
+  try {
+    // Demo účty (neon_auth) založí/srovná, když je k dispozici heslo; data pak smaže a nahraje znovu.
+    if (process.env.DEMO_PASSWORD) await ensureDemoUsers(client, process.env.DEMO_PASSWORD);
+    await resetDemoData(client);
+  } finally {
+    await client.end();
+  }
   revalidatePath("/", "layout");
 }

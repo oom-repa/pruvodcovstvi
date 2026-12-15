@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { setGuideFlags, setReviewHidden, setTourHidden } from "@/app/actions";
 import { BookingList } from "@/components/booking-list";
+import { RegenerateDemoButton } from "@/components/regenerate-demo-button";
 import { Stars } from "@/components/stars";
 import { requireProfile } from "@/lib/access";
 import { isDemoEmail } from "@/lib/demo-account";
@@ -21,6 +22,11 @@ export default async function AdminPage() {
     <div className="space-y-10">
       <h1>{t("title")}</h1>
       {demoOnly && <p className="rounded-xl bg-amber-50 p-3 text-amber-900">{t("demoNote")}</p>}
+
+      <section className="card space-y-2">
+        <h2>{t("demoData")}</h2>
+        <RegenerateDemoButton />
+      </section>
 
       <section className="space-y-3">
         <h2>{t("guides")}</h2>

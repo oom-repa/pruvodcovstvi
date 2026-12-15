@@ -6,7 +6,7 @@
  * přeloží jméno a `demo` na technický e-mail demo účtu a skutečné heslo z env `DEMO_PASSWORD`.
  * Účty i ukázková data zakládá automaticky build a pojistně první demo přihlášení (lib/demo-users.mjs).
  *
- * Demo data = účty s e-mailem v doméně `DEMO_DOMAIN` (seed.sql). Demo provozovatel smí měnit jen je.
+ * Demo data = účty s e-mailem v doméně `DEMO_DOMAIN` (lib/demo-seed.mjs). Demo provozovatel smí měnit jen je.
  */
 export const DEMO_PASSWORD_INPUT = "demo";
 export const DEMO_DOMAIN = "@pruvodcovstvi-demo.cz";

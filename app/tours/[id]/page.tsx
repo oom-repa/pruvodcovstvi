@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
-import { requestBooking } from "@/app/actions";
+import { requestBooking, requestGuestBooking } from "@/app/actions";
 import { SlotRequest } from "@/components/slot-request";
 import { Rating, Stars } from "@/components/stars";
 import { currentProfile } from "@/lib/access";
@@ -107,6 +107,7 @@ export default async function TourPage({
             </p>
             <p className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-900">{t("payOnSite")}</p>
             {error === "capacity" && <p className="text-sm text-red-600">{t("capacityError")}</p>}
+            {error === "guest" && <p className="text-sm text-red-600">{t("guestError")}</p>}
             <h2>{t("slots")}</h2>
             {data.slots.length === 0 && <p className="text-sm text-stone-500">{t("noSlots")}</p>}
             {data.slots.map((slot) => {
@@ -133,13 +134,40 @@ export default async function TourPage({
                       <button className="btn-primary w-full">{t("book")}</button>
                     </form>
                   )}
+                  {free > 0 && !profile && (
+                    // Rezervace bez registrace: jméno, e-mail nebo WhatsApp, počet osob.
+                    <details className="group" data-testid="guest-booking">
+                      <summary className="btn-primary block cursor-pointer text-center group-open:hidden">{t("bookThis")}</summary>
+                      <form action={requestGuestBooking.bind(null, slot.id)} className="space-y-2">
+                        <label className="label">
+                          {t("persons")}
+                          <select name="persons" defaultValue={Math.min(2, free)} className="input">
+                            {Array.from({ length: free }, (_, i) => (
+                              <option key={i + 1} value={i + 1}>
+                                {i + 1}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                        <input name="name" required autoComplete="name" placeholder={t("guestName")} className="input" />
+                        <input name="email" type="email" autoComplete="email" placeholder={t("guestEmail")} className="input" />
+                        <input name="whatsapp" type="tel" autoComplete="tel" placeholder={t("guestWhatsapp")} className="input" />
+                        <p className="text-xs text-stone-500">{t("guestContactHint")}</p>
+                        <textarea name="message" rows={2} placeholder={t("messagePlaceholder")} className="input" />
+                        <button className="btn-primary w-full">{t("book")}</button>
+                      </form>
+                    </details>
+                  )}
                 </div>
               );
             })}
             {!profile && data.slots.length > 0 && (
-              <Link href="/auth/sign-in" className="btn-primary block text-center">
-                {t("signInToBook")}
-              </Link>
+              <p className="text-center text-sm text-stone-500">
+                {t("noAccountNeeded")}{" "}
+                <Link href={`/auth/sign-in?next=/tours/${tour.id}`} className="underline">
+                  {t("signInInstead")}
+                </Link>
+              </p>
             )}
             {!data.isOwner && <SlotRequest tourId={tour.id} />}
           </div>

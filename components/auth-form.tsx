@@ -60,6 +60,9 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
       {mode === "sign-in" && (
         <div className="mt-4 space-y-2 border-t border-stone-200 pt-4" data-testid="demo-accounts">
           <h2 className="text-base">{t("demoTitle")}</h2>
+          <Link href="/o-demu" className="block text-sm text-emerald-800 underline">
+            {t("aboutDemo")}
+          </Link>
           {DEMO_ACCOUNTS.map((a) => (
             <button
               key={a.login}

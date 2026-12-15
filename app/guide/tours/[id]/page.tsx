@@ -5,6 +5,7 @@ import { addSlot, deleteSlot, updateTour } from "@/app/actions";
 import { FeedbackQuestion } from "@/components/feedback-question";
 import { TourForm } from "@/components/tour-form";
 import { requireProfile } from "@/lib/access";
+import { getAllTranslations, machineTranslationAvailable } from "@/lib/content-translations";
 import { getSlotRequests } from "@/lib/feedback";
 import { getOwnTour } from "@/lib/queries";
 import { formatSlot, type Locale } from "@/lib/tours";
@@ -21,7 +22,12 @@ export default async function EditTourPage({
   const tour = await getOwnTour(id, profile.userId);
   if (!tour) notFound();
   const locale = (await getLocale()) as Locale;
-  const [t, tr, slotRequests] = await Promise.all([getTranslations("slots"), getTranslations("slotRequests"), getSlotRequests(tour.id)]);
+  const [t, tr, slotRequests, translations] = await Promise.all([
+    getTranslations("slots"),
+    getTranslations("slotRequests"),
+    getSlotRequests(tour.id),
+    getAllTranslations("tour", tour.id),
+  ]);
   const now = new Date();
 
   return (
@@ -34,7 +40,7 @@ export default async function EditTourPage({
           </Link>
         </div>
         {published && tour.status === "published" && <FeedbackQuestion question="afterPublish" />}
-        <TourForm tour={tour} update={updateTour.bind(null, tour.id)} />
+        <TourForm tour={tour} update={updateTour.bind(null, tour.id)} translation={translations.en} machineAvailable={machineTranslationAvailable()} />
       </div>
       <aside className="space-y-4">
         <div className="card space-y-3">

@@ -111,3 +111,14 @@ export function pickLocale(cookie: string | undefined, acceptLanguage: string | 
   if (cookie === "cs" || cookie === "en") return cookie;
   return /^\s*(cs|sk)\b/i.test(acceptLanguage ?? "") ? "cs" : "en";
 }
+
+/** Žádost o rezervaci bez účtu: jméno a aspoň jeden kontakt (e-mail nebo WhatsApp). Vrací očištěná data, nebo null. */
+export function parseGuestContact(input: { name?: string; email?: string; whatsapp?: string }) {
+  const name = (input.name ?? "").trim().slice(0, 100);
+  const email = (input.email ?? "").trim().toLowerCase().slice(0, 200);
+  const whatsapp = (input.whatsapp ?? "").trim().slice(0, 40);
+  if (!name || (!email && !whatsapp)) return null;
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return null;
+  if (whatsapp && !/^\+?[\d\s()-]{6,}$/.test(whatsapp)) return null;
+  return { name, email, whatsapp };
+}

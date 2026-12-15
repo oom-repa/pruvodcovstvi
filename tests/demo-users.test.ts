@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import { test } from "node:test";
+import { SEED_SQL } from "../lib/demo-seed.mjs";
 import { verifyPassword as betterAuthVerify } from "@better-auth/utils/password";
 import { DEMO_ACCOUNTS } from "../lib/demo-account.ts";
 import { DEMO_USERS, ensureDemoUsers, hashPassword, verifyPassword } from "../lib/demo-users.mjs";
@@ -14,10 +14,10 @@ test("hash hesla je ve formátu Better Auth a Better Auth ho ověří", async ()
   assert.equal(await verifyPassword("nesmysl", "smyslene-heslo"), false);
 });
 
-test("demo účty i všechny účty ze seed.sql se zakládají", async () => {
+test("demo účty i všechny účty z výchozích ukázkových dat se zakládají", async () => {
   const emails = DEMO_USERS.map((u) => u.email);
   for (const a of DEMO_ACCOUNTS) assert.ok(emails.includes(a.email), a.email);
-  const seed = await readFile(new URL("../seed.sql", import.meta.url), "utf8");
+  const seed = SEED_SQL;
   for (const e of new Set(seed.match(/[a-z]+@pruvodcovstvi-demo\.cz/g))) assert.ok(emails.includes(e), e);
 });
 

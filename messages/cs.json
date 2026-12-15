@@ -13,7 +13,8 @@
     "signIn": "Přihlásit",
     "signUp": "Registrace",
     "signOut": "Odhlásit",
-    "footer": "Průvodcovství propojuje turisty s místními průvodci. Platba probíhá na místě přímo průvodci, platforma platby nezprostředkovává. Ukázková data jsou smyšlená."
+    "footer": "Průvodcovství propojuje turisty s místními průvodci. Platba probíhá na místě přímo průvodci, platforma platby nezprostředkovává. Ukázková data jsou smyšlená.",
+    "aboutDemo": "O tomto demu"
   },
   "auth": {
     "demoTitle": "Vyzkoušet bez registrace",
@@ -37,7 +38,8 @@
     "haveAccount": "Už mám účet",
     "noAccount": "Nemám účet – registrace",
     "wrongPassword": "Špatný e-mail nebo heslo",
-    "failed": "Nepovedlo se"
+    "failed": "Nepovedlo se",
+    "aboutDemo": "Co demo umí a jak ho předvést (O tomto demu)"
   },
   "catalog": {
     "title": "Poznejte město s místními",
@@ -76,7 +78,14 @@
     "persons": "Počet osob",
     "messagePlaceholder": "Zpráva průvodci (nepovinné)",
     "book": "Poslat žádost o rezervaci",
-    "signInToBook": "Přihlaste se a rezervujte"
+    "bookThis": "Rezervovat tento termín",
+    "guestName": "Vaše jméno",
+    "guestEmail": "E-mail",
+    "guestWhatsapp": "WhatsApp (např. +44 7700 900123)",
+    "guestContactHint": "Stačí e-mail, nebo WhatsApp. Kontakt uvidí průvodce až po potvrzení.",
+    "guestError": "Vyplňte jméno a platný e-mail nebo WhatsApp.",
+    "noAccountNeeded": "Rezervace bez registrace.",
+    "signInInstead": "Máte účet? Přihlaste se"
   },
   "guide": {
     "verified": "Ověřený průvodce",
@@ -212,7 +221,8 @@
     "hide": "Skrýt",
     "unhide": "Zobrazit",
     "reviews": "Recenze",
-    "bookings": "Rezervace"
+    "bookings": "Rezervace",
+    "demoData": "Demo data"
   },
   "notFound": {
     "title": "Stránka nenalezena",
@@ -269,5 +279,81 @@
       "poptavka": "Poptávka termínu"
     },
     "issue": "issue"
+  },
+  "regenerate": {
+    "button": "Přegenerovat demo data",
+    "running": "Přegenerovávám…",
+    "confirm": "Smazat všechna demo data (rezervace, recenze, prohlídky a změny demo účtů) a nahrát výchozí ukázkovou sadu znovu?",
+    "hint": "Smaže demo data včetně testovacích zbytků a nahraje výchozí sadu s termíny podle dnešního data. Demo účty pro všechny role zůstanou funkční. Zpětná vazba se nemaže.",
+    "done": "Hotovo, demo je ve výchozím stavu.",
+    "error": "Přegenerování se nepovedlo, zkuste to prosím znovu."
+  },
+  "about": {
+    "title": "O tomto demu",
+    "purposeTitle": "K čemu aplikace slouží",
+    "purpose": "Průvodcovství propojuje turisty, hlavně zahraniční, s místními průvodci. Průvodce vypíše prohlídku s termíny, turista si vybere termín a pošle žádost o rezervaci, průvodce ji potvrdí a obě strany pak uvidí kontakty a přesné místo srazu. Platí se na místě přímo průvodci.",
+    "fictional": "Všechna data v demu jsou vymyšlená: průvodci, prohlídky, rezervace, recenze i kontakty.",
+    "rolesTitle": "Role a demo účty",
+    "rolesIntro": "Na přihlašovací stránce stačí kliknout na „Vyzkoušet jako …“, heslo je vždy demo.",
+    "roles": [
+      "Turistka Dana (turista.dana): hledá prohlídky, posílá žádosti o rezervaci, vidí své rezervace a píše recenze.",
+      "Průvodkyně Lucie (pruvodce.lucie): spravuje profil, prohlídky a termíny, potvrzuje nebo odmítá žádosti.",
+      "Provozovatel (provozovatel): schvaluje průvodce, uděluje badge ověření, skrývá závadný obsah a vidí všechny rezervace.",
+      "Turista bez účtu: prohlíží katalog a detail prohlídek, bez přihlášení."
+    ],
+    "worksTitle": "Co skutečně funguje",
+    "works": [
+      "Katalog s filtry město, jazyk, datum a cena; detail prohlídky s fotkami, termíny a recenzemi.",
+      "Celá rezervace: žádost, potvrzení nebo odmítnutí průvodcem, zrušení, označení proběhlo nebo nedorazil.",
+      "Turista bez účtu pošle žádost o rezervaci jen se jménem a e-mailem nebo WhatsAppem; stav rezervace, a po potvrzení kontakt a sraz, vidí na svém odkazu.",
+      "Kapacita termínu se hlídá v databázi a nepřekročí se ani při souběžném potvrzení.",
+      "Kontakty a přesné místo srazu se ukážou až po potvrzení.",
+      "Recenze jen k proběhlé rezervaci; průměr hodnocení na prohlídce i na profilu průvodce.",
+      "Průvodce zakládá prohlídky s fotkami a vypisuje termíny; nový průvodce je neveřejný do schválení provozovatelem.",
+      "Administrace: schvalování, badge ověření, skrytí prohlídky nebo recenze, přehled rezervací.",
+      "Prohlídky a profily průvodců v angličtině: průvodce píše česky a vyplní nebo nechá strojově doplnit anglické texty, turista v anglickém rozhraní vidí prohlídky anglicky.",
+      "Přepínání rozhraní česky a anglicky, ovládání na mobilu.",
+      "Zpětná vazba tlačítkem na každé stránce."
+    ],
+    "simulatedTitle": "Co je simulované nebo chybí",
+    "simulated": [
+      "Platby záměrně nejsou: platí se na místě přímo průvodci.",
+      "Odkaz na rezervaci bez účtu se ukáže hned po odeslání žádosti; e-mailem ani přes WhatsApp se zatím neposílá.",
+      "Strojový překlad je připravený, ale zapne se až s klíčem překladové služby; ukázkové prohlídky mají anglické texty připravené ručně.",
+      "Demo turistka dostane ukázkové rezervace automaticky a demo průvodkyně má vždy aspoň jednu čekající žádost (založí ji systém za demo turistku).",
+      "Registrace je otevřená jen pro pozvané e-maily; pro ukázku slouží demo účty.",
+      "Demo provozovatel vidí a mění jen ukázková data.",
+      "Kalendáře, chat, mapy a hledání podle polohy nejsou v rozsahu prototypu."
+    ],
+    "stepsTitle": "Doporučený postup ukázky (5 minut)",
+    "steps": [
+      "Bez přihlášení otevřete katalog, přepněte do angličtiny (EN vpravo nahoře): prohlídky jsou anglicky. U termínu zvolte „Book this date“ a pošlete žádost bez registrace; dostanete odkaz se stavem rezervace.",
+      "Přihlaste se jako turistka Dana, otevřete prohlídku a pošlete žádost o rezervaci pro 4 osoby.",
+      "Odhlaste se, přihlaste se jako průvodkyně Lucie a v sekci Průvodce žádost potvrďte; uvidíte kontakt na turistku a místo srazu.",
+      "Jako turistka Dana otevřete Rezervace, u proběhlé prohlídky napište recenzi a podívejte se na průměr na prohlídce.",
+      "Jako provozovatel otevřete Admin: schvalování průvodců, skrytí obsahu a přehled rezervací."
+    ],
+    "resetTitle": "Vrátit demo do výchozího stavu",
+    "resetSignIn": "Tlačítko „Přegenerovat demo data“ uvidí provozovatel (po přihlášení jako provozovatel zde nebo v Adminu).",
+    "tryIt": "Vyzkoušet demo"
+  },
+  "translationFields": {
+    "legend_en": "Anglicky – pro zahraniční turisty",
+    "hintMachine": "Prázdná pole se při uložení doplní strojovým překladem českého textu, který pak můžete upravit. Chcete-li po změně českého textu nový překlad, anglické pole vymažte.",
+    "hintManual": "Turisté s anglickým rozhraním uvidí tyto texty; prázdná pole zobrazí český originál. (Strojový překlad zatím není zapnutý.)",
+    "tour_title": "Název anglicky",
+    "tour_description": "Popis anglicky",
+    "tour_highlights": "Co uvidíte anglicky",
+    "guide_whyMe": "Proč se mnou anglicky",
+    "guide_bio": "O mně anglicky"
+  },
+  "guestBooking": {
+    "title": "Vaše rezervace",
+    "sent": "Žádost o rezervaci jsme poslali průvodci.",
+    "saveLink": "Uložte si tento odkaz (třeba do záložek). Na něm uvidíte, jestli průvodce rezervaci potvrdil, a po potvrzení i jeho kontakt a přesné místo srazu.",
+    "link": "Odkaz na rezervaci",
+    "waiting": "Čeká se na potvrzení průvodcem. Kontakty a přesné místo srazu ({area}) se ukážou tady po potvrzení.",
+    "cancel": "Zrušit rezervaci",
+    "notFound": "Rezervace nenalezena."
   }
 }

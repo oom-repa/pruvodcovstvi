@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { createTour } from "@/app/actions";
 import { LanguageCheckboxes } from "@/components/language-checkboxes";
+import { TranslationFields } from "@/components/translation-fields";
+import type { ContentFields } from "@/lib/content-locale";
 import { CURRENCIES, type Locale } from "@/lib/tours";
 import { pickedFiles, uploadPhotos } from "@/lib/upload";
 
@@ -27,7 +29,17 @@ type Tour = {
  * Formulář prohlídky. Nová: fotky 1–5 se zmenší v prohlížeči a nahrají do Object Storage,
  * server dostane jejich klíče. Úprava (`update`): bez fotek, se stavem.
  */
-export function TourForm({ tour, update }: { tour?: Tour; update?: (form: FormData) => Promise<void> }) {
+export function TourForm({
+  tour,
+  update,
+  translation,
+  machineAvailable = false,
+}: {
+  tour?: Tour;
+  update?: (form: FormData) => Promise<void>;
+  translation?: ContentFields;
+  machineAvailable?: boolean;
+}) {
   const t = useTranslations("tourForm");
   const locale = useLocale() as Locale;
   const router = useRouter();
@@ -87,6 +99,7 @@ export function TourForm({ tour, update }: { tour?: Tour; update?: (form: FormDa
         {t("highlights")}
         <textarea name="highlights" rows={3} defaultValue={tour?.highlights} className="input" />
       </label>
+      <TranslationFields kind="tour" values={translation} machineAvailable={machineAvailable} />
       <LanguageCheckboxes locale={locale} selected={tour?.languages} label={t("languages")} />
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <label className="label">

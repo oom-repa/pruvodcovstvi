@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { addReview, changeBooking } from "@/app/actions";
+import { BookingContacts } from "@/components/booking-contacts";
 import { StatusBadge } from "@/components/booking-list";
 import { FeedbackQuestion } from "@/components/feedback-question";
 import { Stars } from "@/components/stars";
@@ -53,31 +54,7 @@ export default async function BookingPage({
       )}
 
       {data.meetingPoint ? (
-        <div className="card space-y-2" data-testid="contacts">
-          <h2>{t("meetingPoint")}</h2>
-          <p>{data.meetingPoint}</p>
-          <h2 className="pt-2">{data.as === "guide" ? t("touristContact") : t("guideContact")}</h2>
-          <p>
-            <b>{other.name}</b>
-          </p>
-          {other.email && (
-            <ul className="text-sm">
-              <li>
-                {t("email")}: <a href={`mailto:${other.email}`}>{other.email}</a>
-              </li>
-              {other.phone && (
-                <li>
-                  {t("phone")}: <a href={`tel:${other.phone}`}>{other.phone}</a>
-                </li>
-              )}
-              {other.whatsapp && (
-                <li>
-                  WhatsApp: <a href={`https://wa.me/${other.whatsapp.replace(/\D/g, "")}`}>{other.whatsapp}</a>
-                </li>
-              )}
-            </ul>
-          )}
-        </div>
+        <BookingContacts meetingPoint={data.meetingPoint} heading={data.as === "guide" ? t("touristContact") : t("guideContact")} contact={other} />
       ) : (
         booking.status === "requested" && <p className="text-sm text-stone-600">{t("contactsAfterConfirm", { area: tour.area || tour.city })}</p>
       )}
