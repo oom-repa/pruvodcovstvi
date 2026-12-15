@@ -78,7 +78,14 @@
     "persons": "Počet osob",
     "messagePlaceholder": "Zpráva průvodci (nepovinné)",
     "book": "Poslat žádost o rezervaci",
-    "signInToBook": "Přihlaste se a rezervujte"
+    "bookThis": "Rezervovat tento termín",
+    "guestName": "Vaše jméno",
+    "guestEmail": "E-mail",
+    "guestWhatsapp": "WhatsApp (např. +44 7700 900123)",
+    "guestContactHint": "Stačí e-mail, nebo WhatsApp. Kontakt uvidí průvodce až po potvrzení.",
+    "guestError": "Vyplňte jméno a platný e-mail nebo WhatsApp.",
+    "noAccountNeeded": "Rezervace bez registrace.",
+    "signInInstead": "Máte účet? Přihlaste se"
   },
   "guide": {
     "verified": "Ověřený průvodce",
@@ -298,18 +305,21 @@
     "works": [
       "Katalog s filtry město, jazyk, datum a cena; detail prohlídky s fotkami, termíny a recenzemi.",
       "Celá rezervace: žádost, potvrzení nebo odmítnutí průvodcem, zrušení, označení proběhlo nebo nedorazil.",
+      "Turista bez účtu pošle žádost o rezervaci jen se jménem a e-mailem nebo WhatsAppem; stav rezervace, a po potvrzení kontakt a sraz, vidí na svém odkazu.",
       "Kapacita termínu se hlídá v databázi a nepřekročí se ani při souběžném potvrzení.",
       "Kontakty a přesné místo srazu se ukážou až po potvrzení.",
       "Recenze jen k proběhlé rezervaci; průměr hodnocení na prohlídce i na profilu průvodce.",
       "Průvodce zakládá prohlídky s fotkami a vypisuje termíny; nový průvodce je neveřejný do schválení provozovatelem.",
       "Administrace: schvalování, badge ověření, skrytí prohlídky nebo recenze, přehled rezervací.",
+      "Prohlídky a profily průvodců v angličtině: průvodce píše česky a vyplní nebo nechá strojově doplnit anglické texty, turista v anglickém rozhraní vidí prohlídky anglicky.",
       "Přepínání rozhraní česky a anglicky, ovládání na mobilu.",
       "Zpětná vazba tlačítkem na každé stránce."
     ],
     "simulatedTitle": "Co je simulované nebo chybí",
     "simulated": [
       "Platby záměrně nejsou: platí se na místě přímo průvodci.",
-      "Nechodí žádné e-maily ani SMS; vše je vidět jen v aplikaci.",
+      "Odkaz na rezervaci bez účtu se ukáže hned po odeslání žádosti; e-mailem ani přes WhatsApp se zatím neposílá.",
+      "Strojový překlad je připravený, ale zapne se až s klíčem překladové služby; ukázkové prohlídky mají anglické texty připravené ručně.",
       "Demo turistka dostane ukázkové rezervace automaticky a demo průvodkyně má vždy aspoň jednu čekající žádost (založí ji systém za demo turistku).",
       "Registrace je otevřená jen pro pozvané e-maily; pro ukázku slouží demo účty.",
       "Demo provozovatel vidí a mění jen ukázková data.",
@@ -317,7 +327,7 @@
     ],
     "stepsTitle": "Doporučený postup ukázky (5 minut)",
     "steps": [
-      "Bez přihlášení otevřete katalog, přepněte do angličtiny (EN vpravo nahoře) a vyfiltrujte Prahu.",
+      "Bez přihlášení otevřete katalog, přepněte do angličtiny (EN vpravo nahoře): prohlídky jsou anglicky. U termínu zvolte „Book this date“ a pošlete žádost bez registrace; dostanete odkaz se stavem rezervace.",
       "Přihlaste se jako turistka Dana, otevřete prohlídku a pošlete žádost o rezervaci pro 4 osoby.",
       "Odhlaste se, přihlaste se jako průvodkyně Lucie a v sekci Průvodce žádost potvrďte; uvidíte kontakt na turistku a místo srazu.",
       "Jako turistka Dana otevřete Rezervace, u proběhlé prohlídky napište recenzi a podívejte se na průměr na prohlídce.",
@@ -326,5 +336,24 @@
     "resetTitle": "Vrátit demo do výchozího stavu",
     "resetSignIn": "Tlačítko „Přegenerovat demo data“ uvidí provozovatel (po přihlášení jako provozovatel zde nebo v Adminu).",
     "tryIt": "Vyzkoušet demo"
+  },
+  "translationFields": {
+    "legend_en": "Anglicky – pro zahraniční turisty",
+    "hintMachine": "Prázdná pole se při uložení doplní strojovým překladem českého textu, který pak můžete upravit. Chcete-li po změně českého textu nový překlad, anglické pole vymažte.",
+    "hintManual": "Turisté s anglickým rozhraním uvidí tyto texty; prázdná pole zobrazí český originál. (Strojový překlad zatím není zapnutý.)",
+    "tour_title": "Název anglicky",
+    "tour_description": "Popis anglicky",
+    "tour_highlights": "Co uvidíte anglicky",
+    "guide_whyMe": "Proč se mnou anglicky",
+    "guide_bio": "O mně anglicky"
+  },
+  "guestBooking": {
+    "title": "Vaše rezervace",
+    "sent": "Žádost o rezervaci jsme poslali průvodci.",
+    "saveLink": "Uložte si tento odkaz (třeba do záložek). Na něm uvidíte, jestli průvodce rezervaci potvrdil, a po potvrzení i jeho kontakt a přesné místo srazu.",
+    "link": "Odkaz na rezervaci",
+    "waiting": "Čeká se na potvrzení průvodcem. Kontakty a přesné místo srazu ({area}) se ukážou tady po potvrzení.",
+    "cancel": "Zrušit rezervaci",
+    "notFound": "Rezervace nenalezena."
   }
 }

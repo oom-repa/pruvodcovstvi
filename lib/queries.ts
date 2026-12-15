@@ -1,14 +1,23 @@
 import { and, asc, desc, eq, gt, sql, type AnyColumn, type SQL } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
+import { getLocale } from "next-intl/server";
+import { localizeRows } from "@/lib/content-translations";
 import { db } from "@/lib/db";
 import { DEMO_DOMAIN } from "@/lib/demo-account";
 import { bookings, guides, profiles, reviews, tourPhotos, tourSlots, tours } from "@/lib/schema";
-import { contactsVisible, TIME_ZONE, type CatalogFilters } from "@/lib/tours";
+import { contactsVisible, TIME_ZONE, type CatalogFilters, type Locale } from "@/lib/tours";
 
 // Čtení dat. Pravidla soukromí (v zadání „RLS“):
 // - kontakty (e-mail, telefon, WhatsApp) a přesný sraz čte jen getBookingForParty, a to jen
 //   pro strany potvrzené/dokončené rezervace;
 // - neveřejné prohlídky (koncept, skryté adminem, neschválený průvodce) vidí jen vlastník a admin.
+
+// Texty prohlídek a průvodců se vracejí v jazyce rozhraní (překlad z content_translations, jinak originál).
+// Výjimka: getOwnTour (formulář úprav) vrací originál.
+const uiLocale = async () => (await getLocale()) as Locale;
+const localizeCards = async <T extends { id: string }>(rows: T[]) => localizeRows("tour", rows, await uiLocale(), (r) => r.id);
+const localizeTitles = async <T extends { tourId: string; tourTitle: string }>(rows: T[]) =>
+  localizeRows("tour", rows, await uiLocale(), (r) => r.tourId, (r, f) => (f.title ? { ...r, tourTitle: f.title } : r));
 
 const isUuid = (id: string) => /^[0-9a-f-]{36}$/.test(id);
 
@@ -68,13 +77,15 @@ export async function searchTours(f: CatalogFilters) {
         AND s.booked_count < s.capacity AND (s.starts_at AT TIME ZONE ${TIME_ZONE})::date = ${f.date}::date
     )`);
   }
-  return db()
-    .select(cardColumns)
-    .from(tours)
-    .innerJoin(guides, eq(guides.userId, tours.guideId))
-    .innerJoin(profiles, eq(profiles.userId, tours.guideId))
-    .where(and(...where))
-    .orderBy(desc(tours.createdAt));
+  return localizeCards(
+    await db()
+      .select(cardColumns)
+      .from(tours)
+      .innerJoin(guides, eq(guides.userId, tours.guideId))
+      .innerJoin(profiles, eq(profiles.userId, tours.guideId))
+      .where(and(...where))
+      .orderBy(desc(tours.createdAt)),
+  );
 }
 
 /** Města s veřejnými prohlídkami (nabídka ve filtru). */
@@ -137,15 +148,22 @@ export async function getTour(id: string, viewer: { userId: string; isAdmin: boo
       .where(and(eq(tourSlots.tourId, id), eq(reviews.hiddenByAdmin, false)))
       .orderBy(desc(reviews.createdAt)),
   ]);
-  const { meetingPoint, ...tour } = row.tour;
+  const locale = await uiLocale();
+  const [[original], [guide], localizedReviews] = await Promise.all([
+    localizeRows("tour", [row.tour], locale, (t) => t.id),
+    localizeRows("guide", [row.guide], locale, (g) => g.userId),
+    localizeTitles(tourReviews),
+  ]);
+  const { meetingPoint, ...tour } = original;
   return {
     ...row,
     tour,
+    guide,
     meetingPoint: isOwner || viewer?.isAdmin ? meetingPoint : null,
     isOwner,
     photoKeys: photos.map((p) => p.key),
     slots,
-    reviews: tourReviews,
+    reviews: localizedReviews,
   };
 }
 
@@ -170,23 +188,31 @@ export async function getGuidePublic(userId: string, viewer: { userId: string; i
       .orderBy(desc(reviews.createdAt)),
   ]);
   const stars = guideReviews.map((r) => r.stars);
+  const [[guide], localizedTours, localizedReviews] = await Promise.all([
+    localizeRows("guide", [row.guide], await uiLocale(), (g) => g.userId),
+    localizeCards(guideTours),
+    localizeTitles(guideReviews),
+  ]);
   return {
     ...row,
-    tours: guideTours,
-    reviews: guideReviews,
+    guide,
+    tours: localizedTours,
+    reviews: localizedReviews,
     rating: stars.length ? Math.round((stars.reduce((a, b) => a + b, 0) / stars.length) * 10) / 10 : null,
   };
 }
 
 /** Vlastní prohlídky průvodce (všechny stavy). */
-export function getGuideTours(guideId: string) {
-  return db()
-    .select(cardColumns)
-    .from(tours)
-    .innerJoin(guides, eq(guides.userId, tours.guideId))
-    .innerJoin(profiles, eq(profiles.userId, tours.guideId))
-    .where(eq(tours.guideId, guideId))
-    .orderBy(desc(tours.createdAt));
+export async function getGuideTours(guideId: string) {
+  return localizeCards(
+    await db()
+      .select(cardColumns)
+      .from(tours)
+      .innerJoin(guides, eq(guides.userId, tours.guideId))
+      .innerJoin(profiles, eq(profiles.userId, tours.guideId))
+      .where(eq(tours.guideId, guideId))
+      .orderBy(desc(tours.createdAt)),
+  );
 }
 
 /** Vlastní prohlídka pro úpravu, se všemi termíny. */
@@ -230,15 +256,17 @@ function bookingList() {
 export type BookingRow = Awaited<ReturnType<typeof getAllBookings>>[number];
 
 /** Rezervace, které jsem udělal jako turista. */
-export function getMyBookings(touristId: string) {
-  return bookingList().where(eq(bookings.touristId, touristId)).orderBy(desc(tourSlots.startsAt));
+export async function getMyBookings(touristId: string) {
+  return localizeTitles(await bookingList().where(eq(bookings.touristId, touristId)).orderBy(desc(tourSlots.startsAt)));
 }
 
 /** Rezervace na prohlídky průvodce; nejdřív čekající žádosti. */
-export function getGuideBookings(guideId: string) {
-  return bookingList()
-    .where(eq(tours.guideId, guideId))
-    .orderBy(sql`${bookings.status} = 'requested' DESC`, asc(tourSlots.startsAt));
+export async function getGuideBookings(guideId: string) {
+  return localizeTitles(
+    await bookingList()
+      .where(eq(tours.guideId, guideId))
+      .orderBy(sql`${bookings.status} = 'requested' DESC`, asc(tourSlots.startsAt)),
+  );
 }
 
 /** Všechny rezervace (admin); demo provozovatel jen ukázkové. */
@@ -251,11 +279,8 @@ export function getAllBookings(demoOnly = false) {
 
 const nameOnly = (c: { name: string }) => ({ name: c.name, email: null, phone: null, whatsapp: null });
 
-/**
- * Rezervace pro jednu z jejích stran (turista, průvodce), jinak null.
- * Kontakty druhé strany a přesný sraz jen u potvrzené nebo dokončené rezervace.
- */
-export async function getBookingForParty(id: string, userId: string) {
+/** Rezervace se vším, co k ní strany smějí vidět (kontakty a sraz se filtrují v presentBooking). */
+async function loadBooking(id: string) {
   if (!isUuid(id)) return null;
   const [row] = await db()
     .select({
@@ -271,13 +296,17 @@ export async function getBookingForParty(id: string, userId: string) {
     .innerJoin(tourist, eq(tourist.userId, bookings.touristId))
     .innerJoin(guideProfile, eq(guideProfile.userId, tours.guideId))
     .where(eq(bookings.id, id));
-  if (!row) return null;
-  const as: "guide" | "tourist" | null =
-    row.tour.guideId === userId ? "guide" : row.booking.touristId === userId ? "tourist" : null;
-  if (!as) return null;
-  const [review] = await db().select().from(reviews).where(eq(reviews.bookingId, id));
+  return row ?? null;
+}
+
+/** Kontakty druhé strany a přesný sraz jen u potvrzené nebo dokončené rezervace; název prohlídky v jazyce rozhraní. */
+async function presentBooking(row: NonNullable<Awaited<ReturnType<typeof loadBooking>>>, as: "guide" | "tourist") {
+  const [[review], [localized]] = await Promise.all([
+    db().select().from(reviews).where(eq(reviews.bookingId, row.booking.id)),
+    localizeRows("tour", [row.tour], await uiLocale(), (t) => t.id),
+  ]);
   const open = contactsVisible(row.booking.status);
-  const { meetingPoint, ...tour } = row.tour;
+  const { meetingPoint, ...tour } = localized;
   return {
     as,
     booking: row.booking,
@@ -288,6 +317,31 @@ export async function getBookingForParty(id: string, userId: string) {
     guide: open ? row.guide : nameOnly(row.guide),
     review: review ?? null,
   };
+}
+
+/**
+ * Rezervace pro jednu z jejích stran (turista, průvodce), jinak null.
+ * Kontakty druhé strany a přesný sraz jen u potvrzené nebo dokončené rezervace.
+ */
+export async function getBookingForParty(id: string, userId: string) {
+  const row = await loadBooking(id);
+  if (!row) return null;
+  const as: "guide" | "tourist" | null =
+    row.tour.guideId === userId ? "guide" : row.booking.touristId === userId ? "tourist" : null;
+  return as ? presentBooking(row, as) : null;
+}
+
+/** Profily turistů bez účtu (rezervace bez registrace) mají id s touto předponou. */
+export const GUEST_PREFIX = "guest:";
+
+/**
+ * Rezervace turisty bez účtu podle tajného odkazu (/r/<id rezervace>): náhodné UUID zná jen host,
+ * průvodce a admin. Rezervace přihlášených uživatelů se tudy nezobrazí.
+ */
+export async function getGuestBooking(id: string) {
+  const row = await loadBooking(id);
+  if (!row || !row.booking.touristId.startsWith(GUEST_PREFIX)) return null;
+  return presentBooking(row, "tourist");
 }
 
 /** Přehled pro admina: průvodci (neschválení první), všechny prohlídky, recenze; demo provozovatel jen ukázková data. */

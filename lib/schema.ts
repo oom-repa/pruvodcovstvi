@@ -1,4 +1,4 @@
-import { boolean, integer, numeric, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { boolean, integer, jsonb, numeric, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import type { BookingStatus, Currency, Language, Role, TourStatus } from "./tours.ts";
 
 // Zrcadlí migrations/*.sql – tabulky se zakládají migracemi, ne Drizzlem.
@@ -99,4 +99,14 @@ export const feedback = pgTable("feedback", {
   viewport: text("viewport"),
   lastError: text("last_error"),
   githubIssueUrl: text("github_issue_url"),
+});
+
+// Překlady obsahu (migrations/003_content_translations.sql); čte a zapisuje lib/content-translations.ts.
+export const contentTranslations = pgTable("content_translations", {
+  kind: text("kind").$type<"tour" | "guide">().notNull(),
+  refId: text("ref_id").notNull(),
+  locale: text("locale").notNull(),
+  fields: jsonb("fields").$type<Record<string, string>>().notNull().default({}),
+  machine: boolean("machine").notNull().default(false),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });

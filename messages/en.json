@@ -78,7 +78,14 @@
     "persons": "Number of people",
     "messagePlaceholder": "Message to the guide (optional)",
     "book": "Request booking",
-    "signInToBook": "Sign in to book"
+    "bookThis": "Book this date",
+    "guestName": "Your name",
+    "guestEmail": "E-mail",
+    "guestWhatsapp": "WhatsApp (e.g. +44 7700 900123)",
+    "guestContactHint": "E-mail or WhatsApp is enough. The guide sees your contact only after confirming.",
+    "guestError": "Please enter your name and a valid e-mail or WhatsApp number.",
+    "noAccountNeeded": "No sign-up needed.",
+    "signInInstead": "Have an account? Sign in"
   },
   "guide": {
     "verified": "Verified guide",
@@ -298,18 +305,21 @@
     "works": [
       "Catalogue with city, language, date and price filters; tour detail with photos, dates and reviews.",
       "The whole booking flow: request, confirmation or rejection by the guide, cancellation, marking as completed or no-show.",
+      "A visitor without an account sends a booking request with just a name and an e-mail or WhatsApp number; the booking status, and after confirmation the contact and meeting point, are on their personal link.",
       "Date capacity is enforced in the database and is never exceeded, even with simultaneous confirmations.",
       "Contacts and the exact meeting point appear only after confirmation.",
       "Reviews only for completed bookings; average rating on the tour and on the guide profile.",
       "Guides create tours with photos and add dates; a new guide stays hidden until the operator approves them.",
       "Administration: approvals, verified badge, hiding a tour or review, overview of bookings.",
+      "Tours and guide profiles in English: guides write in Czech and fill in, or let machine translation fill in, the English texts; tourists using the English interface see tours in English.",
       "Czech and English interface, works on mobile.",
       "Feedback button on every page."
     ],
     "simulatedTitle": "What is simulated or missing",
     "simulated": [
       "No payments on purpose: tourists pay on site, directly to the guide.",
-      "No e-mails or text messages are sent; everything is visible in the app only.",
+      "The link to a booking without an account is shown right after sending the request; it is not sent by e-mail or WhatsApp yet.",
+      "Machine translation is ready but is switched on only with a translation service key; the sample tours have English texts prepared by hand.",
       "The demo tourist gets sample bookings automatically and the demo guide always has at least one pending request (created by the system on behalf of the demo tourist).",
       "Sign-up is open to invited e-mails only; use the demo accounts to try the app.",
       "The demo operator sees and changes sample data only.",
@@ -317,7 +327,7 @@
     ],
     "stepsTitle": "Suggested walkthrough (5 minutes)",
     "steps": [
-      "Without signing in, open the catalogue, switch to English (EN, top right) and filter Prague.",
+      "Without signing in, open the catalogue and switch to English (EN, top right): tours are in English. Choose “Book this date” and send a request without signing up; you get a link with the booking status.",
       "Sign in as tourist Dana, open a tour and send a booking request for 4 people.",
       "Sign out, sign in as guide Lucie and confirm the request in the Guide section; you will see the tourist's contact and the meeting point.",
       "As tourist Dana open Bookings, review a completed tour and check the average on the tour page.",
@@ -326,5 +336,24 @@
     "resetTitle": "Reset the demo",
     "resetSignIn": "The “Regenerate demo data” button is visible to the operator (sign in as provozovatel, here or in Admin).",
     "tryIt": "Try the demo"
+  },
+  "translationFields": {
+    "legend_en": "English – for international tourists",
+    "hintMachine": "Empty fields are filled with a machine translation of the Czech text when you save; you can edit it afterwards. To get a fresh translation after changing the Czech text, clear the English field.",
+    "hintManual": "Tourists using the English interface will see these texts; empty fields show the Czech original. (Machine translation is not enabled yet.)",
+    "tour_title": "Title in English",
+    "tour_description": "Description in English",
+    "tour_highlights": "What you will see, in English",
+    "guide_whyMe": "Why me, in English",
+    "guide_bio": "About me, in English"
+  },
+  "guestBooking": {
+    "title": "Your booking",
+    "sent": "Your booking request has been sent to the guide.",
+    "saveLink": "Save this link (e.g. as a bookmark). It shows whether the guide has confirmed your booking and, once confirmed, the guide's contact and the exact meeting point.",
+    "link": "Booking link",
+    "waiting": "Waiting for the guide to confirm. Contacts and the exact meeting point ({area}) will appear here after confirmation.",
+    "cancel": "Cancel booking",
+    "notFound": "Booking not found."
   }
 }

@@ -56,7 +56,8 @@ Turisté, hlavně zahraniční, a místní průvodci. Provozovatel schvaluje pr�
 1. **Průvodce** (`/guide`): kdokoli vyplní profil průvodce (fotka, město, jazyky, o mně, proč se mnou). Do schválení adminem nejsou jeho prohlídky veřejné.
 2. **Prohlídka** (`/guide/tours/new`, `/guide/tours/[id]`): fotky 1–5, název, město, čtvrť, popis, co uvidíte, délka, jazyky, cena za osobu v Kč nebo EUR (bez přepočtů), max. skupina, místo srazu, koncept/zveřejněno. Termíny = datum + čas (pražský čas) + kapacita.
 3. **Katalog** (`/`) a detail (`/tours/[id]`): filtry město (bez diakritiky), jazyk, den s volným termínem, cena do; veřejné i bez přihlášení.
-4. **Rezervace** (`/bookings`, `/bookings/[id]`): turista vybere termín, počet osob a zprávu → průvodce potvrdí/odmítne → po potvrzení obě strany vidí telefon, e-mail, WhatsApp a přesný sraz. Stavy `requested → confirmed → completed`, dále `rejected`, `cancelled`, `no_show`. Dokončeno/nedorazil označí průvodce po termínu.
+   **Obsah v angličtině:** průvodce píše česky; ve formuláři prohlídky i profilu jsou anglická pole (název, popis, co uvidíte; proč se mnou, o mně). Prázdná anglická pole se při uložení doplní strojovým překladem (DeepL, env `DEEPL_API_KEY`; bez klíče zůstanou prázdná) a průvodce je může upravit. Překlady leží v tabulce `content_translations` (`lib/content-translations.ts`); v anglickém rozhraní se ukáže překlad, chybí-li, český originál.
+4. **Rezervace** (`/bookings`, `/bookings/[id]`): turista vybere termín, počet osob a zprávu. **Bez registrace:** nepřihlášený turista vyplní jméno, e-mail nebo WhatsApp a počet osob; vznikne mu profil hosta (`profiles.user_id` = `guest:<uuid>`, bez přihlášení) a stav rezervace vidí na tajném odkazu `/r/<id rezervace>` (po potvrzení i kontakt na průvodce a sraz, rezervaci tam může zrušit). Dál: průvodce potvrdí/odmítne → po potvrzení obě strany vidí telefon, e-mail, WhatsApp a přesný sraz. Stavy `requested → confirmed → completed`, dále `rejected`, `cancelled`, `no_show`. Dokončeno/nedorazil označí průvodce po termínu.
 5. **Recenze:** po dokončení turista dá 1–5 hvězd + text; průměr na prohlídce i profilu průvodce (`/guides/[id]`).
 6. **Admin** (`/admin`): schválení průvodců, badge „Ověřený průvodce“, skrytí prohlídky nebo recenze, přehled rezervací. Admin = účet, jehož e-mail je v env `ADMIN_EMAILS` (čárkami oddělený seznam); sloupec `profiles.is_admin` se už nepoužívá.
 
@@ -81,18 +82,21 @@ Průvodcovství propojuje turisty, hlavně zahraniční, s místními průvodci.
 
 - Katalog s filtry město, jazyk, datum a cena; detail prohlídky s fotkami, termíny a recenzemi.
 - Celá rezervace: žádost, potvrzení nebo odmítnutí průvodcem, zrušení, označení proběhlo nebo nedorazil.
+- Turista bez účtu pošle žádost o rezervaci jen se jménem a e-mailem nebo WhatsAppem; stav rezervace, a po potvrzení kontakt a sraz, vidí na svém odkazu.
 - Kapacita termínu se hlídá v databázi a nepřekročí se ani při souběžném potvrzení.
 - Kontakty a přesné místo srazu se ukážou až po potvrzení.
 - Recenze jen k proběhlé rezervaci; průměr hodnocení na prohlídce i na profilu průvodce.
 - Průvodce zakládá prohlídky s fotkami a vypisuje termíny; nový průvodce je neveřejný do schválení provozovatelem.
 - Administrace: schvalování, badge ověření, skrytí prohlídky nebo recenze, přehled rezervací.
+- Prohlídky a profily průvodců v angličtině: průvodce píše česky a vyplní nebo nechá strojově doplnit anglické texty, turista v anglickém rozhraní vidí prohlídky anglicky.
 - Přepínání rozhraní česky a anglicky, ovládání na mobilu.
 - Zpětná vazba tlačítkem na každé stránce.
 
 **Co je simulované nebo chybí**
 
 - Platby záměrně nejsou: platí se na místě přímo průvodci.
-- Nechodí žádné e-maily ani SMS; vše je vidět jen v aplikaci.
+- Odkaz na rezervaci bez účtu se ukáže hned po odeslání žádosti; e-mailem ani přes WhatsApp se zatím neposílá.
+- Strojový překlad je připravený, ale zapne se až s klíčem překladové služby; ukázkové prohlídky mají anglické texty připravené ručně.
 - Demo turistka dostane ukázkové rezervace automaticky a demo průvodkyně má vždy aspoň jednu čekající žádost (založí ji systém za demo turistku).
 - Registrace je otevřená jen pro pozvané e-maily; pro ukázku slouží demo účty.
 - Demo provozovatel vidí a mění jen ukázková data.
@@ -100,7 +104,7 @@ Průvodcovství propojuje turisty, hlavně zahraniční, s místními průvodci.
 
 **Doporučený postup ukázky (5 minut)**
 
-1. Bez přihlášení otevřete katalog, přepněte do angličtiny (EN vpravo nahoře) a vyfiltrujte Prahu.
+1. Bez přihlášení otevřete katalog, přepněte do angličtiny (EN vpravo nahoře): prohlídky jsou anglicky. U termínu zvolte „Book this date“ a pošlete žádost bez registrace; dostanete odkaz se stavem rezervace.
 2. Přihlaste se jako turistka Dana, otevřete prohlídku a pošlete žádost o rezervaci pro 4 osoby.
 3. Odhlaste se, přihlaste se jako průvodkyně Lucie a v sekci Průvodce žádost potvrďte; uvidíte kontakt na turistku a místo srazu.
 4. Jako turistka Dana otevřete Rezervace, u proběhlé prohlídky napište recenzi a podívejte se na průměr na prohlídce.
