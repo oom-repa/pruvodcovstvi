@@ -1,11 +1,12 @@
 // Demo účty + ukázková data, automaticky a idempotentně. Běží při produkčním buildu po migracích
 // (npm run vercel-build), lokálně: npm run db:seed.
 // 1. Demo účty v neon_auth (lib/demo-users.mjs) s heslem z env DEMO_PASSWORD a ověřeným e-mailem.
-// 2. seed.sql (vloží data jen jednou).
+// 2. výchozí ukázková data z lib/demo-seed.mjs (vloží se jen jednou).
 // 3. Seed fotky do Object Storage (jen chybějící).
 import { readFile, readdir } from "node:fs/promises";
 import { HeadObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import pg from "pg";
+import { seedDemoData } from "../lib/demo-seed.mjs";
 import { ensureDemoUsers } from "../lib/demo-users.mjs";
 
 if (process.env.VERCEL_ENV && process.env.VERCEL_ENV !== "production") {
@@ -21,7 +22,7 @@ const client = new pg.Client({ connectionString: process.env.DATABASE_URL.replac
 await client.connect();
 const changed = await ensureDemoUsers(client, process.env.DEMO_PASSWORD);
 console.log(`seed: demo účty v pořádku${changed.length ? ` (upraveno: ${changed.join(", ")})` : ""}`);
-await client.query(await readFile(new URL("../seed.sql", import.meta.url), "utf8"));
+await seedDemoData(client);
 await client.end();
 
 // Fotky nejsou pro přihlášení nutné: chyba úložiště build nezastaví.

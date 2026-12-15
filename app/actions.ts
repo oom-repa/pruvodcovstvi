@@ -4,10 +4,13 @@ import { and, eq, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import pg from "pg";
 import { getOwnGuide, requireGuide, requireProfile } from "@/lib/access";
 import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { isDemoEmail } from "@/lib/demo-account";
+import { resetDemoData } from "@/lib/demo-seed.mjs";
+import { ensureDemoUsers } from "@/lib/demo-users.mjs";
 import { getBookingForParty, isDemoUser } from "@/lib/queries";
 import { bookings, guides, profiles, reviews, tourPhotos, tourSlots, tours } from "@/lib/schema";
 import { newPhotoKey, uploadUrl } from "@/lib/storage";
@@ -247,5 +250,23 @@ export async function setReviewHidden(id: string, hidden: boolean) {
     .update(reviews)
     .set({ hiddenByAdmin: hidden })
     .where(and(eq(reviews.id, id), demoOnly ? demoReview : undefined));
+  revalidatePath("/", "layout");
+}
+
+/**
+ * „Přegenerovat demo data“: smaže všechna demo data a nahraje výchozí sadu znovu (lib/demo-seed.mjs),
+ * včetně demo účtů pro všechny role a termínů relativních k dnešku. Smí každý admin, i demo provozovatel.
+ */
+export async function regenerateDemoData() {
+  await requireAdmin();
+  const client = new pg.Client({ connectionString: process.env.DATABASE_URL });
+  await client.connect();
+  try {
+    // Demo účty (neon_auth) založí/srovná, když je k dispozici heslo; data pak smaže a nahraje znovu.
+    if (process.env.DEMO_PASSWORD) await ensureDemoUsers(client, process.env.DEMO_PASSWORD);
+    await resetDemoData(client);
+  } finally {
+    await client.end();
+  }
   revalidatePath("/", "layout");
 }

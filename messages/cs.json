@@ -212,7 +212,8 @@
     "hide": "Skrýt",
     "unhide": "Zobrazit",
     "reviews": "Recenze",
-    "bookings": "Rezervace"
+    "bookings": "Rezervace",
+    "demoData": "Demo data"
   },
   "notFound": {
     "title": "Stránka nenalezena",
@@ -269,5 +270,13 @@
       "poptavka": "Poptávka termínu"
     },
     "issue": "issue"
+  },
+  "regenerate": {
+    "button": "Přegenerovat demo data",
+    "running": "Přegenerovávám…",
+    "confirm": "Smazat všechna demo data (rezervace, recenze, prohlídky a změny demo účtů) a nahrát výchozí ukázkovou sadu znovu?",
+    "hint": "Smaže demo data včetně testovacích zbytků a nahraje výchozí sadu s termíny podle dnešního data. Demo účty pro všechny role zůstanou funkční. Zpětná vazba se nemaže.",
+    "done": "Hotovo, demo je ve výchozím stavu.",
+    "error": "Přegenerování se nepovedlo, zkuste to prosím znovu."
   }
 }

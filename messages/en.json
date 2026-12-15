@@ -212,7 +212,8 @@
     "hide": "Hide",
     "unhide": "Show",
     "reviews": "Reviews",
-    "bookings": "Bookings"
+    "bookings": "Bookings",
+    "demoData": "Demo data"
   },
   "notFound": {
     "title": "Page not found",
@@ -269,5 +270,13 @@
       "poptavka": "Date request"
     },
     "issue": "issue"
+  },
+  "regenerate": {
+    "button": "Regenerate demo data",
+    "running": "Regenerating…",
+    "confirm": "Delete all demo data (bookings, reviews, tours and changes of demo accounts) and load the default sample set again?",
+    "hint": "Deletes demo data including test leftovers and loads the default set with dates relative to today. Demo accounts for all roles keep working. Feedback is kept.",
+    "done": "Done, the demo is back to its default state.",
+    "error": "Regeneration failed, please try again."
   }
 }

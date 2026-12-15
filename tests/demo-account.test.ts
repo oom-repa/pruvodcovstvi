@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { readFile } from "node:fs/promises";
+import { SEED_SQL } from "../lib/demo-seed.mjs";
 import { DEMO_ACCOUNTS, DEMO_ADMIN_EMAIL, DEMO_EMAIL, demoLogin, findDemoAccount, isDemoEmail, resolveDemoLogin } from "../lib/demo-account.ts";
 import { DEMO_USERS } from "../lib/demo-users.mjs";
 
@@ -18,7 +18,7 @@ test("personalizované účty: turista.dana, pruvodce.lucie, provozovatel", () =
 });
 
 test("jméno v přihlášení odpovídá jménu účtu v seedu", async () => {
-  const seed = await readFile(new URL("../seed.sql", import.meta.url), "utf8");
+  const seed = SEED_SQL;
   for (const a of DEMO_ACCOUNTS.filter((a) => a.name)) {
     const user = DEMO_USERS.find((u) => u.email === a.email)!;
     assert.ok(user.name.startsWith(`${a.name} `), user.name);

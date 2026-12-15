@@ -6,7 +6,7 @@ import type { BookingStatus } from "@/lib/tours";
 
 // Ukázková data pro každého turistu: kdo ještě nemá žádnou rezervaci (a není průvodce), dostane
 // tři fiktivní rezervace na prohlídky ze seedu – proběhlou (může napsat recenzi), potvrzenou a čekající.
-// Termíny jsou nové sloty relativně k dnešku; katalog prohlídek je sdílený ze seed.sql.
+// Termíny jsou nové sloty relativně k dnešku; katalog prohlídek je sdílený z lib/demo-seed.mjs.
 
 const DEMO_BOOKINGS: { days: number; time: string; persons: number; status: BookingStatus; message: string }[] = [
   { days: -10, time: "10:00", persons: 2, status: "completed", message: "Těšíme se!" },
