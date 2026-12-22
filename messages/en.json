@@ -248,6 +248,7 @@
     "thanks": "Thanks, we got it. We read every message.",
     "another": "Write another",
     "error": "Sending failed, please try again.",
+    "limit": "Too much feedback right now. Please try again later.",
     "attached": "We attach the page address, browser and technical error details, nothing you entered in the app.",
     "dictate": "Dictate",
     "dictateStop": "Stop dictation",

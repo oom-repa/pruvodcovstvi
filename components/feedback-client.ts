@@ -40,5 +40,7 @@ export async function sendFeedback(data: {
       lastError,
     }),
   });
+  if (res.status === 429) return "limit" as const;
   if (!res.ok) throw new Error(`Odeslání selhalo (${res.status})`);
+  return "sent" as const;
 }

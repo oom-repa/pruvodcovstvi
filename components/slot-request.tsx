@@ -8,15 +8,14 @@ import { sendFeedback } from "./feedback-client";
 export function SlotRequest({ tourId }: { tourId: string }) {
   const t = useTranslations("feedback");
   const [message, setMessage] = useState("");
-  const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const [state, setState] = useState<"idle" | "sending" | "sent" | "limit" | "error">("idle");
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     if (!message.trim()) return;
     setState("sending");
     try {
-      await sendFeedback({ kind: "poptavka", tourId, message });
-      setState("sent");
+      setState(await sendFeedback({ kind: "poptavka", tourId, message }));
     } catch {
       setState("error");
     }
@@ -43,7 +42,7 @@ export function SlotRequest({ tourId }: { tourId: string }) {
           </button>
         </span>
       </label>
-      {state === "error" && <p className="text-sm text-red-700">{t("error")}</p>}
+      {(state === "error" || state === "limit") && <p className="text-sm text-red-700">{t(state)}</p>}
     </form>
   );
 }
