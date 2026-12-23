@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
+import { currentUser } from "@/lib/auth";
+import { db } from "@/lib/db";
 import { saveFeedback } from "@/lib/feedback";
 import { clean, FEEDBACK_KINDS, QUESTIONS, type FeedbackKind, type QuestionKey } from "@/lib/feedback-format";
+import { takeFeedbackSlot } from "@/lib/feedback-limit";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -19,6 +22,10 @@ export async function POST(request: Request) {
   const question =
     kind === "poptavka" ? QUESTIONS.missingSlot : kind === "otazka" && questionKey in QUESTIONS ? QUESTIONS[questionKey] : null;
   const tourId = typeof body.tourId === "string" && UUID.test(body.tourId) ? body.tourId : null;
+
+  const user = await currentUser().catch(() => null);
+  const limited = await takeFeedbackSlot(db(), request.headers, user?.id);
+  if (limited) return NextResponse.json({ ok: false, error: limited }, { status: 429 });
 
   await saveFeedback({
     kind,

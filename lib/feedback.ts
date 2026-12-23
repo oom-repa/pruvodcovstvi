@@ -6,6 +6,7 @@ import { db } from "./db";
 import { DEMO_EMAIL } from "./demo-account";
 import { issueBody, issueTitle, OD_COOKIE, type FeedbackRecord } from "./feedback-format";
 import { feedback } from "./schema";
+import { GITHUB_TIMEOUT_MS } from "./feedback-limit";
 
 const APP = "pruvodcovstvi";
 
@@ -57,6 +58,7 @@ async function createIssue(record: FeedbackRecord): Promise<string | null> {
   const post = (labels: string[]) =>
     fetch(`https://api.github.com/repos/${repo}/issues`, {
       method: "POST",
+      signal: AbortSignal.timeout(GITHUB_TIMEOUT_MS),
       headers: {
         Authorization: `Bearer ${token}`,
         Accept: "application/vnd.github+json",

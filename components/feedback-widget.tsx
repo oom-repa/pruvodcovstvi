@@ -14,7 +14,7 @@ export function FeedbackWidget() {
   const [kind, setKind] = useState<PanelKind>("chyba");
   const [message, setMessage] = useState("");
   const [who, setWho] = useState("");
-  const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const [state, setState] = useState<"idle" | "sending" | "sent" | "limit" | "error">("idle");
 
   useEffect(trackErrors, []);
 
@@ -23,9 +23,9 @@ export function FeedbackWidget() {
     if (!message.trim()) return;
     setState("sending");
     try {
-      await sendFeedback({ kind, message, who });
-      setState("sent");
-      setMessage("");
+      const result = await sendFeedback({ kind, message, who });
+      setState(result);
+      if (result === "sent") setMessage("");
     } catch {
       setState("error");
     }
@@ -75,7 +75,7 @@ export function FeedbackWidget() {
                 <Dictation onText={(text) => setMessage((m) => (m ? `${m} ${text}` : text))} />
               </div>
               <input value={who} onChange={(e) => setWho(e.target.value)} placeholder={t("who")} className="input text-sm" />
-              {state === "error" && <p className="text-sm text-red-700">{t("error")}</p>}
+              {(state === "error" || state === "limit") && <p className="text-sm text-red-700">{t(state)}</p>}
               <button disabled={state === "sending"} className="btn-primary w-full">
                 {state === "sending" ? t("sending") : t("send")}
               </button>
